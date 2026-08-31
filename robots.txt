@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sefinehsabz.vercel.app/sitemap.xml
