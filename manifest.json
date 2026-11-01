@@ -1,1 +1,32 @@
-{"name":"Green Escape — سفینه سبز","short_name":"Green Escape","start_url":"/","display":"fullscreen","background_color":"#061125","theme_color":"#09152b","lang":"en","dir":"ltr","description":"A fast mobile-friendly browser action game."}
+{
+  "name": "سفینه سبز — Green Escape",
+  "short_name": "سفینه سبز",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#061125",
+  "theme_color": "#09152b",
+  "lang": "fa",
+  "dir": "rtl",
+  "description": "بازی اکشن و فرار موبایلی سفینه سبز؛ شامل مراحل، دشمن‌ها و بازی آجرشکن.",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
