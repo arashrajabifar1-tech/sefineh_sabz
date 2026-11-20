@@ -798,7 +798,7 @@ body.game-active #languageOverlay[style*="display:flex"]{
 #breakerQuestOverlay .bq-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 #breakerQuestOverlay .bq-field{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;border:1px solid #a2e8c033;background:#ffffff0b;border-radius:12px;padding:8px 10px;font-size:12px}
 #breakerQuestOverlay .bq-field select{max-width:52%;min-width:92px;border:1px solid #a2e8c055;border-radius:9px;background:#0d2b24;color:#effff6;padding:7px 6px;font-size:12px}
-#breakerQuestOverlay .bq-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+#breakerQuestOverlay .bq-controls{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:7px}#breakerQuestOverlay .bq-btn.fire{background:linear-gradient(135deg,#8a2e20,#e35d37);border-color:#ffb58b;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}@media(max-width:380px){#breakerQuestOverlay .bq-controls{grid-template-columns:1fr 1fr}}
 #breakerQuestOverlay .bq-btn{min-height:46px;border:1px solid #a2e8c04a;border-radius:13px;background:#ffffff12;color:#f4fff8;font-weight:850;font-size:13px;padding:10px 8px;cursor:pointer;touch-action:manipulation}
 #breakerQuestOverlay .bq-btn.primary{background:linear-gradient(135deg,#16955c,#26b878);border-color:#6af0ad77;box-shadow:0 5px 14px #0b8c5433}
 #breakerQuestOverlay .bq-btn:active,#breakerQuestOverlay .bq-icon-btn:active{transform:scale(.98)}
@@ -1152,7 +1152,7 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
   </div>
   <div class="bq-controls">
    <button id="breakerStartBtn" class="bq-btn primary" type="button">▶ شروع / دوباره</button>
-   <button id="breakerPauseBtn" class="bq-btn" type="button">Ⅱ مکث</button>
+   <button id="breakerFireBtn" class="bq-btn fire" type="button">🔴 شلیک توپ</button><button id="breakerPauseBtn" class="bq-btn" type="button">Ⅱ مکث</button>
    <button id="breakerCloseBottomBtn" class="bq-btn" type="button">بازگشت</button>
   </div>
   <div id="breakerHelp" class="bq-help">با لمس صفحه یا حرکت انگشت، صفحهٔ سبز را زیر توپ نگه دار. رکورد روی همین دستگاه ذخیره می‌شود.</div>
@@ -1251,13 +1251,13 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
     if(mode!=='playing'){
       ctx.fillStyle='#061119a8';roundedRect(W*.10,H*.43,W*.80,Math.min(82,H*.17),15);ctx.fill();
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f2fff8';ctx.font=`800 ${Math.max(17,Math.min(24,W*.065))}px system-ui, sans-serif`;
-      const label=mode==='over'?text().over:mode==='paused'?text().paused:text().ready;ctx.fillText(label.length>38?label.slice(0,35)+'…':label,W/2,H*.50, W*.74);
+      const label=mode==='over'?(victory?'🎉 ۱۴ مرحله کامل شد!':text().over):mode==='paused'?text().paused:text().ready;ctx.fillText(label.length>38?label.slice(0,35)+'…':label,W/2,H*.50, W*.74);
     }
   }
-  function startGame(){score=0;lives=3;level=1;mode='playing';setupBricks();resetBall();renderStats();status('playing');updateLabels();draw();lastTime=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+  function startGame(){score=0;lives=3;level=1;victory=false;shots=[];fireHeld=false;mode='playing';setupBricks();resetBall();renderStats();status('playing');updateLabels();draw();lastTime=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
   function finishGame(){mode='over';cancelAnimationFrame(raf);raf=0;status('over');updateLabels();draw();tone(190,.18);}
   function resumeGame(){if(mode==='playing')return;if(mode==='ready'||mode==='over'){startGame();return;}mode='playing';status('playing');updateLabels();lastTime=0;raf=requestAnimationFrame(loop);draw();}
-  function pauseGame(){if(mode==='playing'){mode='paused';cancelAnimationFrame(raf);raf=0;status('paused');updateLabels();draw();}else if(mode==='paused'){resumeGame();}}
+  function pauseGame(){if(mode==='playing'){mode='paused';fireHeld=false;cancelAnimationFrame(raf);raf=0;status('paused');updateLabels();draw();}else if(mode==='paused'){resumeGame();}}
   function recordScore(){if(score>best){best=score;safeSet('greenSquareBreakerBest',String(best));}renderStats();}
   function loop(now){
     if(mode!=='playing')return;const dt=Math.min(2,(now-(lastTime||now))/16.667||1);lastTime=now;
@@ -1277,10 +1277,10 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
   $('breakerStartBtn').addEventListener('click',startGame);$('breakerPauseBtn').addEventListener('click',pauseGame);
   $('breakerSoundBtn').addEventListener('click',()=>{prefs.sound=!prefs.sound;savePrefs();updateLabels();if(prefs.sound)tone(620,.05);});
   $('breakerDifficulty').addEventListener('change',e=>{prefs.difficulty=['easy','normal','hard'].includes(e.target.value)?e.target.value:'normal';savePrefs();if(mode==='playing'){const sp=Math.hypot(ball.vx,ball.vy);const target=(3.15+Math.min(level-1,8)*.16)*speedFactor();if(sp>0){ball.vx=ball.vx/sp*target;ball.vy=ball.vy/sp*target;}}});
-  canvas.addEventListener('pointerdown',e=>{e.preventDefault();movePaddle(e.clientX);try{canvas.setPointerCapture(e.pointerId);}catch(_){}},{passive:false});
+  canvas.addEventListener('pointerdown',e=>{e.preventDefault();movePaddle(e.clientX);if(mode==='playing'){fireHeld=true;shotAt=0;}try{canvas.setPointerCapture(e.pointerId);}catch(_){}},{passive:false});canvas.addEventListener('pointerup',()=>fireHeld=false);canvas.addEventListener('pointercancel',()=>fireHeld=false);
   canvas.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||e.buttons>0||e.pointerType==='pen')movePaddle(e.clientX);},{passive:true});
   window.addEventListener('resize',()=>{if(overlay.style.display!=='none')resize();});
-  document.addEventListener('keydown',e=>{if(overlay.style.display==='none')return;if(e.key==='Escape'){e.preventDefault();close();}else if(e.code==='Space'){e.preventDefault();pauseGame();}else if(e.key==='ArrowLeft'){e.preventDefault();paddle.x=Math.max(0,paddle.x-24);draw();}else if(e.key==='ArrowRight'){e.preventDefault();paddle.x=Math.min(W-paddle.w,paddle.x+24);draw();}});
+  document.addEventListener('keydown',e=>{if(overlay.style.display==='none')return;if(e.key==='Escape'){e.preventDefault();close();}else if(e.code==='Space'){e.preventDefault();if(mode==='playing'){fireHeld=true;shotAt=0;}else if(mode==='paused')resumeGame();}else if(e.key==='ArrowLeft'){e.preventDefault();paddle.x=Math.max(0,paddle.x-24);draw();}else if(e.key==='ArrowRight'){e.preventDefault();paddle.x=Math.min(W-paddle.w,paddle.x+24);draw();}});
   // Keep the main-menu launcher in sync with the game's four saved interface languages.
   const menu=$('startOverlay');if(menu&&window.MutationObserver){const obs=new MutationObserver(()=>{const wanted=text().launch;if(launchBtn.textContent!==wanted)launchBtn.textContent=wanted;});obs.observe(menu,{subtree:true,childList:true,characterData:true});}
   updateLabels();status('ready');renderStats();
