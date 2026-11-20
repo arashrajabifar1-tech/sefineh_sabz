@@ -41,16 +41,17 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Prepare launcher icon and build APK
+      - name: Bundle game HTML, prepare icon, and build APK
         run: |
-          mkdir -p android/app/src/main/res/mipmap-xxxhdpi
+          mkdir -p android/app/src/main/assets android/app/src/main/res/mipmap-xxxhdpi
+          cp index.html android/app/src/main/assets/index.html
           cp icon-512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           gradle -p android --no-daemon :app:assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: green-escape-v127-debug-apk
+          name: green-escape-v127-offline-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
