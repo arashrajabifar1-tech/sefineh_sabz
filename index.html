@@ -1158,7 +1158,7 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
   <div id="breakerHelp" class="bq-help">با لمس صفحه یا حرکت انگشت، صفحهٔ سبز را زیر توپ نگه دار. رکورد روی همین دستگاه ذخیره می‌شود.</div>
  </div>
 </section>
-<script id="breakerQuestModule"><script id="breakerQuestModule"><script id="breakerQuestModule"><script id="breakerQuestModule">
+<script id="breakerQuestModule"><script id="breakerQuestModule"><script id="breakerQuestModule"><script id="breakerQuestModule"><script id="breakerQuestModule">
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -1260,18 +1260,13 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
   function pauseGame(){if(mode==='playing'){mode='paused';cancelAnimationFrame(raf);raf=0;status('paused');updateLabels();draw();}else if(mode==='paused'){resumeGame();}}
   function recordScore(){if(score>best){best=score;safeSet('greenSquareBreakerBest',String(best));}renderStats();}
   function loop(now){
-    if(mode!=='playing')return;
-    const dt=Math.min(2,(now-(lastTime||now))/16.667||1);lastTime=now;
-    ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
-    if(ball.x-ball.r<0){ball.x=ball.r;ball.vx=Math.abs(ball.vx);tone(360,.025);}else if(ball.x+ball.r>W){ball.x=W-ball.r;ball.vx=-Math.abs(ball.vx);tone(360,.025);}
-    if(ball.y-ball.r<0){ball.y=ball.r;ball.vy=Math.abs(ball.vy);tone(400,.025);}
-    if(ball.vy>0&&ball.y+ball.r>=paddle.y&&ball.y-ball.r<=paddle.y+paddle.h+8&&ball.x>=paddle.x-2&&ball.x<=paddle.x+paddle.w+2){
-      ball.y=paddle.y-ball.r;const rel=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);const sp=Math.max(3.0,Math.hypot(ball.vx,ball.vy));ball.vx=Math.max(-sp*.88,Math.min(sp*.88,rel*sp*.94));ball.vy=-Math.max(2.6,Math.sqrt(Math.max(1,sp*sp-ball.vx*ball.vx)));tone(560,.04);
-    }
-    let hit=false;
-    for(const b of bricks){if(!b.alive)continue;if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){b.alive=false;ball.vy*=-1;score+=10;recordScore();tone(640+Math.min(500,level*30),.035);hit=true;break;}}
-    if(hit&&bricks.every(b=>!b.alive)){level++;setupBricks();ball.vy=-Math.abs(ball.vy)*1.04;status('clear');setTimeout(()=>{if(mode==='playing')status('playing');},1000);renderStats();tone(780,.10);}
-    if(ball.y-ball.r>H){lives--;renderStats();tone(230,.09);if(lives<=0){finishGame();return;}resetBall();status('life');setTimeout(()=>{if(mode==='playing')status('playing');},850);}
+    if(mode!=='playing')return;const dt=Math.min(2,(now-(lastTime||now))/16.667||1);lastTime=now;
+    if(fireHeld&&now-shotAt>=(prefs.difficulty==='hard'?220:prefs.difficulty==='easy'?400:310)){shotAt=now;shots.push({x:paddle.x+paddle.w/2,y:paddle.y-4,r:5,vy:-8.4*speedFactor()});tone(740,.02);}
+    for(const b of bricks){if(!b.alive)continue;b.x+=b.dx*dt;if(b.x<4||b.x+b.w>W-4){b.dx*=-1;b.y+=3;}}
+    for(const s of shots)s.y+=s.vy*dt;
+    for(let i=shots.length-1;i>=0;i--){const s=shots[i];let hit=false;for(const b of bricks){if(!b.alive)continue;if(s.x>b.x&&s.x<b.x+b.w&&s.y>b.y&&s.y<b.y+b.h){b.hp--;if(b.hp<=0)b.alive=false;score+=b.alive?5:10;recordScore();tone(b.alive?360:600,.025);hit=true;break;}}if(hit||s.y<0)shots.splice(i,1);}
+    if(bricks.some(b=>b.alive&&b.y+b.h>paddle.y-8)){lives--;renderStats();shots=[];setupBricks();resetBall();tone(230,.08);if(lives<=0){finishGame();return;}status('life');}
+    if(bricks.every(b=>!b.alive)){score+=level*100;recordScore();if(level>=14){mode='over';victory=true;status('🎉 ۱۴ مرحله کامل شد!');}else{level++;setupBricks();status('clear');tone(780,.1);}renderStats();updateLabels();}
     draw();if(mode==='playing')raf=requestAnimationFrame(loop);
   }
   function movePaddle(clientX){const rect=canvas.getBoundingClientRect();if(!W||!rect.width)return;const x=(clientX-rect.left)*(W/rect.width);paddle.x=Math.max(0,Math.min(W-paddle.w,x-paddle.w/2));if(mode!=='playing')draw();}
@@ -1504,7 +1499,7 @@ window.SEFINEH_CHANGELOG = Object.freeze({
     "127": "Android WebView wrapper; synchronized app version stamps; refreshed offline shell cache"
   }
 });
-</script>
+
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><title>سفینه سبز v128 | Green Escape — بازی اکشن موبایلی</title><meta content="سفینه سبز (Green Escape) یک بازی اکشن و فرار موبایلی با تیراندازی، مراحل، غول‌ها، تم‌های متنوع و بازی گروهی محلی تا ۸ نفر است." name="description"/>
 <meta content="سفینه سبز, Green Escape, بازی موبایلی, بازی اکشن, بازی HTML5, بازی آنلاین, بازی هواپیما" name="keywords"/>
 <meta content="index,follow,max-image-preview:large" name="robots"/>
