@@ -78,13 +78,14 @@
   v123  route Start through a bilingual-mode picker; keep all 14 aircraft stages and launch Breaker Quest from the picker
   v127  repair PWA offline shell and icons; align Persian manifest; restore browser zoom; label game canvas; sync version stamps
   v128  aircraft-based Breaker Quest; 14 themed targets; hold-to-fire; full-game pause
+  v128  aircraft-based Breaker Quest; 14 themed targets; hold-to-fire; full-game pause
 
 ══════════════════════════════════════════════════════════════
 -->
 <script id="sefineh-changelog">
 /* Machine-readable map for tools/AI — mirror of HTML comment above */
 window.SEFINEH_CHANGELOG = Object.freeze({
-  version: "127.0.0",
+  version: "128.0.0",
   app: "sefineh-sabz",
   critical: [
     "showing-gameover required for #overlay after Gl()",
@@ -1189,7 +1190,7 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
   function savePrefs(){ safeSet('greenSquareBreakerPrefs', JSON.stringify({sound:prefs.sound,difficulty:prefs.difficulty})); }
   function updateLabels(){
     const t = text();
-    launchBtn.textContent = t.launch; $('breakerFireBtn').textContent = ({fa:'🔴 شلیک توپ',en:'🔴 Fire',ar:'🔴 إطلاق',tr:'🔴 Ateş'})[getLang()]||'Fire';
+    launchBtn.textContent = t.launch; $('breakerFireBtn').textContent=({fa:'🔴 شلیک توپ',en:'🔴 Fire',ar:'🔴 إطلاق',tr:'🔴 Ateş'})[getLang()]||'Fire'; $('breakerFireBtn').textContent = ({fa:'🔴 شلیک توپ',en:'🔴 Fire',ar:'🔴 إطلاق',tr:'🔴 Ateş'})[getLang()]||'Fire';
     $('breakerSubtitle').textContent = t.subtitle;
     $('breakerScoreLabel').textContent = t.score; $('breakerBestLabel').textContent = t.best;
     $('breakerLivesLabel').textContent = t.lives; $('breakerLevelLabel').textContent = t.level;
