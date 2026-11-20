@@ -1,6 +1,6 @@
 'use strict';
 const CACHE_PREFIX = 'sefineh-sabz-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'v128.0.0';
+const CACHE_NAME = CACHE_PREFIX + 'v129.0.0';
 const CORE_ASSETS = ['./','./index.html','./manifest.json','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
