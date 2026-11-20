@@ -1158,7 +1158,7 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
   <div id="breakerHelp" class="bq-help">با لمس صفحه یا حرکت انگشت، صفحهٔ سبز را زیر توپ نگه دار. رکورد روی همین دستگاه ذخیره می‌شود.</div>
  </div>
 </section>
-<script id="breakerQuestModule">
+<script id="breakerQuestModule"><script id="breakerQuestModule">
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -1221,9 +1221,9 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
     const rr=Math.min(r,w/2,h/2); ctx.beginPath();ctx.moveTo(x+rr,y);ctx.arcTo(x+w,y,x+w,y+h,rr);ctx.arcTo(x+w,y+h,x,y+h,rr);ctx.arcTo(x,y+h,x,y,rr);ctx.arcTo(x,y,x+w,y,rr);ctx.closePath();
   }
   function setupBricks(preserveAlive=null){
-    bricks=[]; const cols=7, rows=Math.min(5+Math.floor((level-1)/3),7), margin=14, gap=5, bw=Math.max(18,(W-margin*2-gap*(cols-1))/cols), bh=Math.max(10,Math.min(17,H*.028));
-    const colors=['#9cf66c','#5ee6a1','#34c995','#28b8b0','#51b5ef','#a78bfa','#ffd166'];
-    let index=0; for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){bricks.push({x:margin+c*(bw+gap),y:42+r*(bh+gap),w:bw,h:bh,color:colors[(r+c+level-1)%colors.length],alive:preserveAlive&&index<preserveAlive.length?preserveAlive[index]!==false:true});index++;}
+    bricks=[];const icons=[['🐦','🐤','🕊️'],['⭐','🌟','✨'],['☁️','🌈','⚡'],['🦆','🐦','🐧'],['🛸','👾','🔮'],['🍎','🍋','🍒'],['💎','💠','🔷'],['🦋','🐝','🐞'],['🌙','☀️','🪐'],['🎈','🎯','🎁'],['🐙','🦑','🐠'],['👻','🤖','💀'],['🦅','🐉','🔥'],['👑','💫','🚀']];
+    const cols=6+(level%4),rows=2+Math.floor((level+1)/4),margin=10,gap=5,bw=Math.max(22,(W-margin*2-gap*(cols-1))/cols),bh=bw+3,colors=['#9cf66c','#5ee6a1','#34c995','#28b8b0','#51b5ef','#a78bfa','#ffd166'];let i=0;
+    for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){if(level%4===2&&Math.abs(col-cols/2)>r+1)continue;if(level%4===3&&(r+col)%2)continue;bricks.push({x:(W-(cols*bw+(cols-1)*gap))/2+col*(bw+gap),y:42+r*(bh+gap),w:bw,h:bh,color:colors[(r+col+level)%colors.length],icon:icons[level-1][(r+col)%3],hp:level>9&&r%2===0?2:1,alive:preserveAlive&&i<preserveAlive.length?preserveAlive[i]!==false:true,dx:(col%2?1:-1)*(.12+level*.012)});i++;}
   }
   function resetBall(){
     paddle.w=Math.min(94,Math.max(66,W*.24)); paddle.y=H-28; paddle.x=(W-paddle.w)/2;
@@ -1295,7 +1295,7 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
   const menu=$('startOverlay');if(menu&&window.MutationObserver){const obs=new MutationObserver(()=>{const wanted=text().launch;if(launchBtn.textContent!==wanted)launchBtn.textContent=wanted;});obs.observe(menu,{subtree:true,childList:true,characterData:true});}
   updateLabels();status('ready');renderStats();
 })();
-</script>
+
 <section id="gameModePicker" role="dialog" aria-modal="true" aria-labelledby="gmTitle" aria-describedby="gmIntro" aria-hidden="true">
   <div class="gm-card" role="document">
     <div class="gm-mark" aria-hidden="true">🚀</div>
