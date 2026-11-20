@@ -1158,7 +1158,7 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
   <div id="breakerHelp" class="bq-help">با لمس صفحه یا حرکت انگشت، صفحهٔ سبز را زیر توپ نگه دار. رکورد روی همین دستگاه ذخیره می‌شود.</div>
  </div>
 </section>
-<script id="breakerQuestModule"><script id="breakerQuestModule">
+<script id="breakerQuestModule"><script id="breakerQuestModule"><script id="breakerQuestModule">
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -1187,7 +1187,7 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
   let score = 0, lives = 3, level = 1, W = 0, H = 0, dpr = 1, raf = 0, lastTime = 0;
   const paddle = {x:0,y:0,w:84,h:12};
   const ball = {x:0,y:0,r:6,vx:2.5,vy:-3.5};
-  let bricks = [];
+  let bricks = []; let shots=[]; let fireHeld=false; let shotAt=0; let victory=false;
   let audio = null;
   let reducedMotion = false;
   try { reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
@@ -1225,12 +1225,7 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
     const cols=6+(level%4),rows=2+Math.floor((level+1)/4),margin=10,gap=5,bw=Math.max(22,(W-margin*2-gap*(cols-1))/cols),bh=bw+3,colors=['#9cf66c','#5ee6a1','#34c995','#28b8b0','#51b5ef','#a78bfa','#ffd166'];let i=0;
     for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){if(level%4===2&&Math.abs(col-cols/2)>r+1)continue;if(level%4===3&&(r+col)%2)continue;bricks.push({x:(W-(cols*bw+(cols-1)*gap))/2+col*(bw+gap),y:42+r*(bh+gap),w:bw,h:bh,color:colors[(r+col+level)%colors.length],icon:icons[level-1][(r+col)%3],hp:level>9&&r%2===0?2:1,alive:preserveAlive&&i<preserveAlive.length?preserveAlive[i]!==false:true,dx:(col%2?1:-1)*(.12+level*.012)});i++;}
   }
-  function resetBall(){
-    paddle.w=Math.min(94,Math.max(66,W*.24)); paddle.y=H-28; paddle.x=(W-paddle.w)/2;
-    ball.x=W/2; ball.y=H-55; ball.r=Math.max(5,Math.min(7,W*.018));
-    const sp=(3.15+Math.min(level-1,8)*.16)*speedFactor();
-    ball.vx=(Math.random()<.5?-1:1)*sp*.68; ball.vy=-sp;
-  }
+  function resetBall(){paddle.w=Math.min(72,Math.max(48,W*.16));paddle.h=24;paddle.y=H-40;paddle.x=(W-paddle.w)/2;ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-5;ball.r=5;shots=[];}
   function resize(){
     const rect=canvas.getBoundingClientRect(); if(rect.width<2||rect.height<2)return;
     const oldW=W,oldH=H, priorAlive=bricks.map(b=>b.alive); W=rect.width;H=rect.height;dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
@@ -1388,5 +1383,5 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
   window.SEFINEH_MODE_PICKER = Object.freeze({open:openPicker,close:closePicker,version:'127.0.0'});
   console.info('[Green Escape v127] Mode picker initialized');
 })();
-</script>
+
 </body></html>
