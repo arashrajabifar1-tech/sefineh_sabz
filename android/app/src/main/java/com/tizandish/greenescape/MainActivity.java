@@ -22,8 +22,7 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
-    private static final String GAME_HOST = "sefinehsabz.vercel.app";
-    private static final String GAME_URL = "https://" + GAME_HOST + "/";
+    private static final String LOCAL_GAME_URL = "file:///android_asset/index.html";
     private WebView webView;
 
     @Override
@@ -43,7 +42,7 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
-        settings.setAllowFileAccess(false);
+        settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
@@ -82,7 +81,7 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
-            webView.loadUrl(GAME_URL);
+            webView.loadUrl(LOCAL_GAME_URL);
         }
     }
 
@@ -90,7 +89,7 @@ public class MainActivity extends Activity {
         if (uri == null) return true;
         String scheme = uri.getScheme() == null ? "" : uri.getScheme();
         String host = uri.getHost() == null ? "" : uri.getHost();
-        if ("https".equalsIgnoreCase(scheme) && GAME_HOST.equalsIgnoreCase(host)) {
+        if ("file".equalsIgnoreCase(scheme) && "/android_asset/index.html".equals(uri.getPath())) {
             return false;
         }
         try {
