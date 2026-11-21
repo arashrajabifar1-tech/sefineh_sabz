@@ -113,7 +113,8 @@ async function openModePicker(page, consoleMessages) {
       hasTouch: true,
       serviceWorkers: 'block'
     });
-    page = await context.newPage();\n    page.on('console', msg => consoleMessages.push(msg.type() + ': ' + msg.text()));
+    page = await context.newPage();
+    page.on('console', msg => consoleMessages.push(msg.type() + ': ' + msg.text()));
     page.setDefaultTimeout(12000);
     page.on('pageerror', error => allErrors.push(error.message));
     await page.addInitScript(() => {
