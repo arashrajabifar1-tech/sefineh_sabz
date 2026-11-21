@@ -98,7 +98,9 @@ async function openModePicker(page, consoleMessages) {
 (async () => {
   let server;
   let browser;
-  const allErrors = [];\n  const consoleMessages = [];\n  let page;
+  const allErrors = [];
+  const consoleMessages = [];
+  let page;
   const report = { viewport: '390x844, DPR 2, mobile emulation', checks: {} };
 
   try {
