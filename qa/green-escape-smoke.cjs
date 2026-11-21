@@ -64,20 +64,41 @@ async function frameMetrics(page, durationMs = 1400) {
   }, { before, durationMs });
 }
 
-async function openModePicker(page) {
+async function openModePicker(page, consoleMessages) {
+  const initial = await page.evaluate(() => ({
+    pickerExists: !!document.getElementById('gameModePicker'),
+    startExists: !!document.getElementById('startBtn'),
+    launchExists: !!document.getElementById('breakerQuestBtn'),
+    scriptApi: typeof window.SEFINEH_MODE_PICKER,
+    scriptTag: !!document.getElementById('v129-mode-picker'),
+    ready: document.readyState
+  }));
   await page.locator('#startBtn').click();
-  const picker = page.locator('#gameModePicker');
-  await page.waitForFunction(() => {
+  await page.waitForTimeout(120);
+  const state = await page.evaluate(() => {
     const el = document.getElementById('gameModePicker');
-    return !!el && el.getAttribute('aria-hidden') === 'false' && getComputedStyle(el).display !== 'none';
+    const btn = document.getElementById('startBtn');
+    return {
+      scriptApi: typeof window.SEFINEH_MODE_PICKER,
+      ariaHidden: el?.getAttribute('aria-hidden') ?? null,
+      inlineDisplay: el?.style.display ?? null,
+      computedDisplay: el ? getComputedStyle(el).display : null,
+      pickerRect: el ? (() => { const r=el.getBoundingClientRect(); return {width:r.width,height:r.height}; })() : null,
+      startRect: btn ? (() => { const r=btn.getBoundingClientRect(); return {width:r.width,height:r.height}; })() : null,
+      bodyModePickerOpen: document.body.dataset.modePickerOpen || null
+    };
   });
-  if (!(await isVisible(picker))) throw new Error('Mode picker did not become visible after Start.');
+  if (state.ariaHidden !== 'false' || state.computedDisplay === 'none') {
+    throw new Error('Mode picker did not open after Start. Diagnostics: ' + JSON.stringify({initial,state,consoleMessages}));
+  }
+  const picker = page.locator('#gameModePicker');
+  if (!(await isVisible(picker))) throw new Error('Mode picker is hidden despite open state: ' + JSON.stringify({initial,state}));
 }
 
 (async () => {
   let server;
   let browser;
-  const allErrors = [];
+  const allErrors = [];\n  const consoleMessages = [];\n  let page;
   const report = { viewport: '390x844, DPR 2, mobile emulation', checks: {} };
 
   try {
@@ -90,7 +111,7 @@ async function openModePicker(page) {
       hasTouch: true,
       serviceWorkers: 'block'
     });
-    const page = await context.newPage();
+    page = await context.newPage();\n    page.on('console', msg => consoleMessages.push(msg.type() + ': ' + msg.text()));
     page.setDefaultTimeout(12000);
     page.on('pageerror', error => allErrors.push(error.message));
     await page.addInitScript(() => {
@@ -108,7 +129,7 @@ async function openModePicker(page) {
     // AIRCRAFT MODE: start menu -> mode picker -> stage selector -> active canvas.
     await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
     await page.locator('#startBtn').waitFor({ state: 'visible' });
-    await openModePicker(page);
+    await openModePicker(page, consoleMessages);
     await page.locator('#gmAircraftBtn').click();
     await page.waitForFunction(() => {
       const el = document.getElementById('stageOverlay');
@@ -205,7 +226,7 @@ async function openModePicker(page) {
     report.error = error && error.stack ? error.stack : String(error);
     report.pageErrors = allErrors;
     fs.writeFileSync(path.join(resultsDir, 'report.json'), JSON.stringify(report, null, 2));
-    if (typeof page !== 'undefined') {}
+    if (page) await page.screenshot({ path: path.join(resultsDir, 'failure-state.png'), fullPage: false }).catch(() => {});
     console.error(JSON.stringify(report, null, 2));
     process.exitCode = 1;
   } finally {
