@@ -1155,7 +1155,14 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
   </div>
   <div class="bq-controls">
    <button id="breakerStartBtn" class="bq-btn primary" type="button">▶ شروع / دوباره</button>
-   <button id="breakerFireBtn" class="bq-btn fire" typ<script id="breakerQuestModule">
+   <button id="breakerFireBtn" class="bq-btn fire" type="button">🔴 شلیک توپ</button>
+   <button id="breakerPauseBtn" class="bq-btn" type="button">Ⅱ مکث کل بازی</button>
+   <button id="breakerCloseBottomBtn" class="bq-btn" type="button">بازگشت</button>
+  </div>
+  <div id="breakerHelp" class="bq-help">سفینه را با لمس یا کشیدن حرکت بده و دکمهٔ شلیک را نگه دار. مکث، کل بازی را متوقف می‌کند.</div>
+ </div>
+</section>
+<script id="breakerQuestModule">
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
