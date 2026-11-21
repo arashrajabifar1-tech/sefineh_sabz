@@ -83,7 +83,9 @@ async function openModePicker(page, consoleMessages) {
       ariaHidden: el?.getAttribute('aria-hidden') ?? null,
       inlineDisplay: el?.style.display ?? null,
       computedDisplay: el ? getComputedStyle(el).display : null,
-      pickerRect: el ? (() => { const r=el.getBoundingClientRect(); return {width:r.width,height:r.height}; })() : null,
+      computedStyle: el ? (() => { const s=getComputedStyle(el); return {position:s.position,top:s.top,right:s.right,bottom:s.bottom,left:s.left,width:s.width,height:s.height,minWidth:s.minWidth,minHeight:s.minHeight,transform:s.transform,visibility:s.visibility,opacity:s.opacity,overflow:s.overflow}; })() : null,
+      viewport: {innerWidth:window.innerWidth,innerHeight:window.innerHeight,docWidth:document.documentElement.clientWidth,docHeight:document.documentElement.clientHeight,bodyRect:(()=>{const r=document.body.getBoundingClientRect();return {width:r.width,height:r.height};})()},
+      pickerRect: el ? (() => { const r=el.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height}; })() : null,
       startRect: btn ? (() => { const r=btn.getBoundingClientRect(); return {width:r.width,height:r.height}; })() : null,
       bodyModePickerOpen: document.body.dataset.modePickerOpen || null
     };
