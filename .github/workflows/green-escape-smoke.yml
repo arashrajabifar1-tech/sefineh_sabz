@@ -15,7 +15,7 @@ permissions:
 jobs:
   browser-smoke:
     name: Airplane and Air Brick Breaker
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -24,7 +24,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Install Playwright
         run: npm install --no-save playwright@1.56.1
