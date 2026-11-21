@@ -811,7 +811,7 @@ body.game-active #languageOverlay[style*="display:flex"]{
 @media(orientation:landscape) and (max-height:520px){#breakerQuestOverlay .bq-shell{width:min(100%,900px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto;gap:6px}#breakerQuestOverlay .bq-head{grid-column:1/-1}#breakerQuestOverlay .bq-stats{grid-column:1/-1}#breakerQuestOverlay .bq-board{grid-column:1;grid-row:3/6;max-height:none;min-height:0}#breakerQuestOverlay .bq-status,#breakerQuestOverlay .bq-options,#breakerQuestOverlay .bq-controls,#breakerQuestOverlay .bq-help{grid-column:2}}
 </style>
 <style id="v127-mode-picker-styles">
-#gameModePicker{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 0%,rgba(22,101,79,.52),transparent 58%),rgba(3,10,20,.96);color:#effff5;overscroll-behavior:contain;}
+#gameModePicker{position:fixed;inset:0;width:100vw;height:100vh;min-width:100vw;min-height:100dvh;z-index:12000;display:none;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 0%,rgba(22,101,79,.52),transparent 58%),rgba(3,10,20,.96);color:#effff5;overscroll-behavior:contain;}
 #gameModePicker[aria-hidden="false"]{display:flex}
 #gameModePicker *{box-sizing:border-box}
 #gameModePicker .gm-card{width:min(100%,460px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;padding:clamp(18px,5vw,26px);border:1px solid rgba(134,239,172,.20);border-radius:26px;background:linear-gradient(155deg,rgba(19,39,48,.98),rgba(8,18,32,.99));box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.06);text-align:center;}
@@ -1333,6 +1333,11 @@ je("walletRefreshBtn",t.walletRefresh);je("walletExportBtn",t.walletExport);je("
   function openPicker() {
     lastFocus = startBtn;
     renderCopy();
+    picker.style.position = 'fixed';
+    picker.style.inset = '0';
+    picker.style.width = '100vw';
+    picker.style.height = '100vh';
+    picker.style.minHeight = '100dvh';
     picker.style.display = 'flex';
     picker.setAttribute('aria-hidden','false');
     document.body.dataset.modePickerOpen = '1';
