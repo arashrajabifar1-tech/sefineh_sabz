@@ -978,7 +978,7 @@ function startAmbient(){
   const p=profiles[ambientStage],master=c.createGain();master.gain.value=.14;master.connect(Rl());
   const drone=c.createOscillator(),dg=c.createGain();drone.type="sine";drone.frequency.value=p.base;dg.gain.value=.10;drone.connect(dg);dg.connect(master);drone.start();ambientNodes.push(drone,dg,master);
   let step=0;
-  const play=()=>{if(!W||c.state!=="running")return;const osc=c.createOscillator(),g=c.createGain();osc.type=p.wave;osc.frequency.value=p.notes[step++%p.notes.length];g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.018,c.currentTime+.18);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+1.05);osc.connect(g);g.connect(master);osc.start();osc.stop(c.currentTime+1.1);ambientNodes.push(osc,g);if(ambientNodes.length>18)ambientNodes.splice(0,2);};
+  const play=()=>{if(!W||c.state!=="running")return;const osc=c.createOscillator(),g=c.createGain();osc.type=p.wave;osc.frequency.value=p.notes[step++%p.notes.length];g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.018,c.currentTime+.18);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+1.05);osc.connect(g);g.connect(master);osc.addEventListener("ended",()=>{try{osc.disconnect();g.disconnect()}catch{}ambientNodes=ambientNodes.filter(n=>n!==osc&&n!==g)} ,{once:true});osc.start();osc.stop(c.currentTime+1.1);ambientNodes.push(osc,g);};
   play();ambientTimer=setInterval(play,ambientStage===3?1700:ambientStage===4?2300:1950);
  }catch(e){stopAmbient();}
 }
