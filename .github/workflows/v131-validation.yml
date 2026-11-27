@@ -1,0 +1,43 @@
+name: v131 game validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - '.github/workflows/v131-validation.yml'
+  pull_request:
+    paths:
+      - 'index.html'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate inline JavaScript and stage ambience
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const version = html.match(/name="x-game-version" content="([^"]+)"/i) || html.match(/content="([^"]+)" name="x-game-version"/i);
+          if (!version || version[1] !== '131.0.0') throw new Error('Version stamp mismatch');
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          let checked = 0;
+          for (const [, attrs, code] of scripts) {
+            if (/\bsrc\s*=/.test(attrs) || /application\/(?:ld\+)?json/i.test(attrs)) continue;
+            new Function(code);
+            checked++;
+          }
+          if (!checked) throw new Error('No inline scripts checked');
+          const required = [1,2,3,4,5,10,12];
+          for (const n of required) {
+            if (!new RegExp('(?:^|[,{])\\s*' + n + '\\s*:').test(html.slice(html.indexOf('const profiles='), html.indexOf('const profiles=') + 1200))) {
+              throw new Error('Missing ambient profile for stage ' + n);
+            }
+          }
+          if (!html.includes('Audio.setStageAmbience(a.no)')) throw new Error('Stage selection is not wired to ambience');
+          if (!html.includes('setStageAmbience:setAmbientStage')) throw new Error('Audio API export missing');
+          console.log('Validated ' + checked + ' inline scripts and all 7 ambient stage profiles.');
+          NODE
