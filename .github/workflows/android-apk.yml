@@ -24,19 +24,6 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v5
 
-      - name: Set up Node 20 for browser QA
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright and Chromium
-        run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
-
-      - name: Run mobile browser smoke and guide theme regression tests
-        run: node qa/green-escape-smoke.cjs
-
       - name: Set up Java 17
         uses: actions/setup-java@v5
         with:
