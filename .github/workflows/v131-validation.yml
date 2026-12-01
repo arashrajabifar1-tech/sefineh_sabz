@@ -1,4 +1,5 @@
 name: v133.0.0 game validation
+
 on:
   push:
     branches: [main]
@@ -8,14 +9,24 @@ on:
   pull_request:
     paths:
       - 'index.html'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: green-escape-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - name: Validate inline JavaScript and stage ambience
         run: |
           node <<'NODE'
@@ -31,9 +42,12 @@ jobs:
             checked++;
           }
           if (!checked) throw new Error('No inline scripts checked');
-          const required = [1,2,3,4,5,10,12,15]
+          const required = [1,2,3,4,5,10,12,15];
+          const profileStart = html.indexOf('const profiles=');
+          if (profileStart < 0) throw new Error('Stage ambience profile map missing');
+          const profileSource = html.slice(profileStart, profileStart + 1800);
           for (const n of required) {
-            if (!new RegExp('(?:^|[,{])\\s*' + n + '\\s*:').test(html.slice(html.indexOf('const profiles='), html.indexOf('const profiles=') + 1200))) {
+            if (!new RegExp('(?:^|[,{])\\s*' + n + '\\s*:').test(profileSource)) {
               throw new Error('Missing ambient profile for stage ' + n);
             }
           }
@@ -44,5 +58,5 @@ jobs:
           if (!html.includes('halloween_pumpkin')) throw new Error('Pumpkin projectile type missing');
           if (!html.includes('playHalloweenToss:HalloweenTossCue')) throw new Error('Halloween toss audio missing');
           if (!html.includes('window.__SEFINEH_E2E')) throw new Error('Stage 15 QA hooks missing');
-          console.log('Validated ' + checked + ' inline scripts and all 8 ambient profiles plus Stage 15.');
+          console.log('Validated ' + checked + ' inline scripts and all 8 ambience profiles plus Stage 15.');
           NODE
