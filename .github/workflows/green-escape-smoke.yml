@@ -1,4 +1,4 @@
-name: Green Escape browser smoke tests
+name: Green Escape browser and Stage 15 Halloween tests
 
 on:
   push:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   browser-smoke:
-    name: Airplane and Air Brick Breaker
+    name: Aircraft, Air Brick Breaker and Halloween Stage 15
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

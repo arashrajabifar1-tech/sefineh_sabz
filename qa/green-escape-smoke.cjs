@@ -172,6 +172,56 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
       });
     });
 
+
+    // STAGE 15: launch the real Halloween stage; exercise characters, the 100-point boss and pumpkin collision.
+    await page.goto('http://127.0.0.1:4173/?e2e=1', { waitUntil: 'domcontentloaded' });
+    await page.locator('#startBtn').waitFor({ state: 'visible' });
+    await openModePicker(page, consoleMessages);
+    await page.locator('#gmAircraftBtn').click();
+    await page.waitForFunction(() => getComputedStyle(document.getElementById('stageOverlay')).display !== 'none');
+    const stage15Button = page.locator('#stageGrid .stageBtn[data-stage="15"]');
+    if (!(await stage15Button.count())) throw new Error('Stage 15 button is missing.');
+    if (await stage15Button.evaluate(el => el.classList.contains('locked'))) throw new Error('Stage 15 must be unlocked.');
+    await stage15Button.click();
+    await page.waitForFunction(() => document.body.classList.contains('game-active'));
+    await page.waitForFunction(() => !!window.__SEFINEH_E2E && !!document.getElementById('gameCanvas')?.width);
+    const halloweenState = await page.evaluate(() => window.__SEFINEH_E2E.snapshot());
+    if (halloweenState.selectedTheme !== 'halloween' || halloweenState.renderTheme !== 'halloween') {
+      throw new Error('Stage 15 did not activate its Halloween theme: ' + JSON.stringify(halloweenState));
+    }
+    if (halloweenState.ambientStage !== 15) throw new Error('Stage 15 ambient profile was not selected.');
+    const halloweenEnemy = await page.evaluate(() => window.__SEFINEH_E2E.spawnThemeEnemy());
+    const allowedEnemies = ['ghost','pumpkin','bat','candy','toy_doll','snowflake','snowball','snowman'];
+    if (!halloweenEnemy.length || !allowedEnemies.includes(halloweenEnemy[0].type)) {
+      throw new Error('Stage 15 did not spawn a themed character: ' + JSON.stringify(halloweenEnemy));
+    }
+    const pumpkinBoss = await page.evaluate(() => window.__SEFINEH_E2E.spawn100PointBoss());
+    if (!pumpkinBoss || pumpkinBoss.type !== 'halloween_pumpkin_king' || pumpkinBoss.scoreMilestone !== 100) {
+      throw new Error('The 100-point Pumpkin King boss was not created: ' + JSON.stringify(pumpkinBoss));
+    }
+    if (pumpkinBoss.size < 100 || pumpkinBoss.health < 25) {
+      throw new Error('The Pumpkin King is not using the large/durable boss profile: ' + JSON.stringify(pumpkinBoss));
+    }
+    const pumpkinProjectiles = await page.evaluate(() => window.__SEFINEH_E2E.firePumpkin());
+    if (!pumpkinProjectiles.some(p => p.kind === 'halloween_pumpkin')) {
+      throw new Error('The Pumpkin King did not launch a pumpkin projectile: ' + JSON.stringify(pumpkinProjectiles));
+    }
+    const pumpkinHit = await page.evaluate(() => window.__SEFINEH_E2E.hitByPumpkin());
+    if (!pumpkinHit || !pumpkinHit.hit || pumpkinHit.after !== pumpkinHit.before - 1) {
+      throw new Error('Pumpkin projectile did not use the player collision/life system: ' + JSON.stringify(pumpkinHit));
+    }
+    const halloweenAudio = await page.evaluate(() => window.__SEFINEH_E2E.audioCheck());
+    if (halloweenAudio.ambientStage !== 15 || !halloweenAudio.bossCue || !halloweenAudio.tossCue || !halloweenAudio.victoryCue) {
+      throw new Error('Halloween sound cues or ambience are not connected: ' + JSON.stringify(halloweenAudio));
+    }
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: path.join(resultsDir, 'halloween-stage-15.png'), fullPage: false });
+    report.checks.halloweenStage15 = {
+      stage: 15, theme: halloweenState.renderTheme, ambientStage: halloweenState.ambientStage,
+      enemy: halloweenEnemy[0].type, boss: pumpkinBoss, projectile: pumpkinProjectiles[0],
+      projectileCollision: pumpkinHit, audio: halloweenAudio
+    };
+
     // AIRCRAFT MODE: start menu -> mode picker -> stage selector -> active canvas.
     await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
     await page.locator('#startBtn').waitFor({ state: 'visible' });
@@ -188,7 +238,7 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
       return !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
     });
     const stageCount = await page.locator('#stageGrid .stageBtn').count();
-    if (stageCount !== 14) throw new Error('Aircraft stage selector should show 14 stages; found ' + stageCount + '.');
+    if (stageCount !== 15) throw new Error('Aircraft stage selector should show 15 stages; found ' + stageCount + '.');
     const firstUnlocked = page.locator('#stageGrid .stageBtn:not(.locked)').first();
     if (!(await firstUnlocked.count())) throw new Error('No playable aircraft stage is available.');
     await firstUnlocked.click();

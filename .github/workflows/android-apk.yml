@@ -1,4 +1,4 @@
-name: Build Green Escape v132.0.1 Android APK
+name: Build Green Escape v133.0.0 Android APK
 
 on:
   push:
@@ -17,8 +17,27 @@ permissions:
   contents: write
 
 jobs:
+  browser-smoke:
+    name: Gate release on browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Run full mobile browser smoke tests
+        run: node qa/green-escape-smoke.cjs
+
   build-apk:
     name: Build installable debug APK
+    needs: browser-smoke
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -51,22 +70,22 @@ jobs:
           gradle -p android --no-daemon :app:assembleDebug
 
       - name: Prepare release files
-        run: cp index.html green-escape-v132.0.1.html
+        run: cp index.html green-escape-v133.0.0.html
 
       - name: Publish APK and HTML release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v132.0.1
-          name: Green Escape v132.0.1
+          tag_name: v133.0.0
+          name: Green Escape v133.0.0
           generate_release_notes: true
           files: |
             android/app/build/outputs/apk/debug/app-debug.apk
-            green-escape-v132.html
+            green-escape-v133.0.0.html
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: green-escape-v132.0.1-offline-apk
+          name: green-escape-v133.0.0-offline-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
