@@ -82,6 +82,10 @@ Keep the following values synchronized when preparing a release:
 | `manifest.json`, `sw.js` | PWA metadata and offline shell |
 | `privacy-policy.html` | Privacy information |
 
+## License and asset rights
+
+No explicit repository license is currently declared. Before permitting reuse or redistribution, choose a license for the code and confirm separate rights for artwork, music, sound effects, fonts and other game assets. Public visibility alone is not a reuse license.
+
 ## Contributing
 
 Keep pull requests focused and include the affected stage, game mode, viewport/device, browser version and reproduction steps. Do not commit credentials, private player data or assets without redistribution permission.
