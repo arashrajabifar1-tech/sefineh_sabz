@@ -1,9 +1,11 @@
 name: Green Escape browser and Stage 15 Halloween tests
 
 on:
+  # The main branch already runs this suite as the release gate in android-apk.yml.
+  # Keep this workflow for feature branches and pull requests to avoid duplicate main runs.
   push:
-    branches:
-      - "**"
+    branches-ignore:
+      - main
   pull_request:
     branches:
       - main
@@ -11,6 +13,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: green-escape-browser-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   browser-smoke:
@@ -30,7 +36,7 @@ jobs:
         run: npm install --no-save playwright@1.56.1
 
       - name: Install Chromium
-        run: npx playwright install chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Run mobile browser smoke tests
         run: node qa/green-escape-smoke.cjs
