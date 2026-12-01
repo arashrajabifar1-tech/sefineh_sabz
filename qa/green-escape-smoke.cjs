@@ -197,11 +197,11 @@ async function openModePicker(page, consoleMessages) {
     const breakerCanvas = await page.evaluate(() => {
       const c = document.getElementById('breakerCanvas');
       const ctx = c && c.getContext('2d');
-      return { width: c?.width || 0, height: c?.height || 0, painted: !!ctx && c.width > 0 && c.height > 0 };
+      if(!ctx||!c||c.width<2||c.height<2)return {width:c?.width||0,height:c?.height||0,painted:false,uniqueColors:0};const colors=new Set();for(let y=0;y<5;y++)for(let x=0;x<5;x++){const px=Math.min(c.width-1,Math.floor((x+.5)*c.width/5)),py=Math.min(c.height-1,Math.floor((y+.5)*c.height/5)),d=ctx.getImageData(px,py,1,1).data;colors.add(`${d[0]},${d[1]},${d[2]},${d[3]}`);}return {width:c.width,height:c.height,painted:colors.size>=4,uniqueColors:colors.size};
     });
     await page.screenshot({ path: path.join(resultsDir, 'air-brick-breaker.png'), fullPage: false });
     if (breakerFrames.fps < 35) throw new Error('Air Brick Breaker animation frame rate was below 35 FPS: ' + breakerFrames.fps);
-    if (!breakerCanvas.painted) throw new Error('Air Brick Breaker canvas did not initialize.');
+    if (!breakerCanvas.painted) throw new Error('Air Brick Breaker canvas is blank or not visibly drawing: ' + JSON.stringify(breakerCanvas));
 
     // Pause must stop its RAF loop, not just change the button label.
     await page.locator('#breakerPauseBtn').click();
