@@ -1,10 +1,10 @@
-name: v131 game validation
+name: v132 game validation
 on:
   push:
     branches: [main]
     paths:
       - 'index.html'
-      - '.github/workflows/v131-validation.yml'
+      - '.github/workflows/v132-validation.yml'
   pull_request:
     paths:
       - 'index.html'
@@ -22,7 +22,7 @@ jobs:
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
           const version = html.match(/name="x-game-version" content="([^"]+)"/i) || html.match(/content="([^"]+)" name="x-game-version"/i);
-          if (!version || version[1] !== '131.0.0') throw new Error('Version stamp mismatch');
+          if (!version || version[1] !== '132.0.0') throw new Error('Version stamp mismatch');
           const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
           let checked = 0;
           for (const [, attrs, code] of scripts) {
