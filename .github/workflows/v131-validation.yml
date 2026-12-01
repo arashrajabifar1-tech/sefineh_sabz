@@ -1,4 +1,4 @@
-name: v132 game validation
+name: v132.0.1 game validation
 on:
   push:
     branches: [main]
@@ -22,7 +22,7 @@ jobs:
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
           const version = html.match(/name="x-game-version" content="([^"]+)"/i) || html.match(/content="([^"]+)" name="x-game-version"/i);
-          if (!version || version[1] !== '132.0.0') throw new Error('Version stamp mismatch');
+          if (!version || version[1] !== '132.0.1') throw new Error('Version stamp mismatch');
           const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
           let checked = 0;
           for (const [, attrs, code] of scripts) {

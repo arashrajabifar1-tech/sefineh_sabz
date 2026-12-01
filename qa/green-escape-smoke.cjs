@@ -97,6 +97,47 @@ async function openModePicker(page, consoleMessages) {
   if (!(await isVisible(picker))) throw new Error('Mode picker is hidden despite open state: ' + JSON.stringify({initial,state}));
 }
 
+async function setAndInspectGuideTheme(page, theme, screenshotName) {
+  await page.locator('#settingsBtn').click();
+  await page.locator(theme === 'day' ? '#dayModeBtn' : '#nightModeBtn').click();
+  await page.locator('#closeSettingsBtn').click();
+  await page.locator('#guideBtn').click();
+  await page.waitForFunction(expected => {
+    const overlay = document.getElementById('guideOverlay');
+    return !!overlay && getComputedStyle(overlay).display !== 'none' && overlay.classList.contains(expected);
+  }, theme);
+
+  const visual = await page.evaluate(() => {
+    const overlay = document.getElementById('guideOverlay');
+    const card = overlay?.querySelector('.startCard');
+    const title = overlay?.querySelector('.startTitle');
+    const paragraph = overlay?.querySelector('.guideContent p');
+    if (!overlay || !card || !title || !paragraph) return null;
+    return {
+      classes: [...overlay.classList],
+      cardBackground: getComputedStyle(card).backgroundImage,
+      titleBackground: getComputedStyle(title).backgroundImage,
+      paragraphColor: getComputedStyle(paragraph).color
+    };
+  });
+
+  if (!visual) throw new Error('Guide theme elements were missing.');
+  if (theme === 'day') {
+    if (!visual.classes.includes('day') || visual.classes.includes('night')) throw new Error('Guide did not enter day mode: ' + JSON.stringify(visual));
+    if (!visual.cardBackground.includes('248, 250, 252')) throw new Error('Guide card did not use the light surface: ' + JSON.stringify(visual));
+    if (!visual.titleBackground.includes('5, 150, 105')) throw new Error('Guide title did not use the light-theme title palette: ' + JSON.stringify(visual));
+    if (visual.paragraphColor !== 'rgb(42, 58, 74)') throw new Error('Guide body text is not using the readable light-theme color: ' + JSON.stringify(visual));
+  } else {
+    if (!visual.classes.includes('night') || visual.classes.includes('day')) throw new Error('Guide did not enter night mode: ' + JSON.stringify(visual));
+    if (!visual.cardBackground.includes('22, 32, 58')) throw new Error('Guide night surface changed unexpectedly: ' + JSON.stringify(visual));
+    if (visual.paragraphColor !== 'rgb(232, 238, 245)') throw new Error('Guide body text is not using the night-theme color: ' + JSON.stringify(visual));
+  }
+
+  await page.screenshot({ path: path.join(resultsDir, screenshotName), fullPage: false });
+  await page.locator('#closeGuideBtn').click();
+  return visual;
+}
+
 (async () => {
   let server;
   let browser;
@@ -134,6 +175,12 @@ async function openModePicker(page, consoleMessages) {
     // AIRCRAFT MODE: start menu -> mode picker -> stage selector -> active canvas.
     await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
     await page.locator('#startBtn').waitFor({ state: 'visible' });
+
+    // GUIDE THEME: verify both palette variants on the actual mobile-sized guide modal.
+    const lightGuide = await setAndInspectGuideTheme(page, 'day', 'guide-light-theme.png');
+    const darkGuide = await setAndInspectGuideTheme(page, 'night', 'guide-dark-theme.png');
+    report.checks.guideTheme = { light: lightGuide, dark: darkGuide };
+
     await openModePicker(page, consoleMessages);
     await page.locator('#gmAircraftBtn').click();
     await page.waitForFunction(() => {
