@@ -1,0 +1,34 @@
+name: Build Green Escape htdocs package
+
+on:
+  push:
+    branches:
+      - modular-v134-htdocs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Assemble htdocs ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zip -r dist/green-escape-v134-htdocs.zip \
+            index.html manifest.json sw.js privacy-policy.html \
+            icon-180.png icon-192.png icon-512.png assets INSTALL_FA.txt
+          sha256sum dist/green-escape-v134-htdocs.zip > dist/SHA256SUMS.txt
+      - name: Upload install package
+        uses: actions/upload-artifact@v4
+        with:
+          name: green-escape-v134-htdocs
+          path: |
+            dist/green-escape-v134-htdocs.zip
+            dist/SHA256SUMS.txt
+          retention-days: 30
