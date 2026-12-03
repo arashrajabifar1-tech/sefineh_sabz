@@ -98,27 +98,12 @@ async function openModePicker(page, consoleMessages) {
 }
 
 async function setAndInspectGuideTheme(page, theme, screenshotName) {
-  await page.evaluate(() => {
-    window.__settingsClickTrace = [];
-    document.addEventListener('click', event => window.__settingsClickTrace.push({
-      target: event.target && event.target.id,
-      button: event.target && event.target.closest && event.target.closest('button')?.id,
-      defaultPrevented: event.defaultPrevented
-    }), true);
-  });
   await page.locator('#settingsBtn').click();
-  await page.waitForTimeout(100);
-  const settingsDebug = await page.evaluate(() => {
-    const ids = ['startOverlay','settingsOverlay','dayModeBtn','nightModeBtn'];
-    return Object.fromEntries(ids.map(id => {
-      const el = document.getElementById(id);
-      if (!el) return [id, null];
-      const s = getComputedStyle(el), r = el.getBoundingClientRect();
-      return [id, {display:s.display, visibility:s.visibility, opacity:s.opacity, rect:{x:r.x,y:r.y,w:r.width,h:r.height}, inline:el.style.display}];
-    }));
+  await page.waitForFunction(() => {
+    const panel = document.getElementById('settingsOverlay');
+    const rect = panel?.getBoundingClientRect();
+    return !!panel && getComputedStyle(panel).display !== 'none' && !!rect && rect.width > 0 && rect.height > 0;
   });
-  settingsDebug.clickTrace = await page.evaluate(() => window.__settingsClickTrace);
-  console.log('SETTINGS_DEBUG', JSON.stringify(settingsDebug));
   await page.locator(theme === 'day' ? '#dayModeBtn' : '#nightModeBtn').click();
   await page.locator('#closeSettingsBtn').click();
   await page.locator('#guideBtn').click();
