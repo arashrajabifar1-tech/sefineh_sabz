@@ -98,6 +98,14 @@ async function openModePicker(page, consoleMessages) {
 }
 
 async function setAndInspectGuideTheme(page, theme, screenshotName) {
+  await page.evaluate(() => {
+    window.__settingsClickTrace = [];
+    document.addEventListener('click', event => window.__settingsClickTrace.push({
+      target: event.target && event.target.id,
+      button: event.target && event.target.closest && event.target.closest('button')?.id,
+      defaultPrevented: event.defaultPrevented
+    }), true);
+  });
   await page.locator('#settingsBtn').click();
   await page.waitForTimeout(100);
   const settingsDebug = await page.evaluate(() => {
@@ -109,6 +117,7 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
       return [id, {display:s.display, visibility:s.visibility, opacity:s.opacity, rect:{x:r.x,y:r.y,w:r.width,h:r.height}, inline:el.style.display}];
     }));
   });
+  settingsDebug.clickTrace = await page.evaluate(() => window.__settingsClickTrace);
   console.log('SETTINGS_DEBUG', JSON.stringify(settingsDebug));
   await page.locator(theme === 'day' ? '#dayModeBtn' : '#nightModeBtn').click();
   await page.locator('#closeSettingsBtn').click();
