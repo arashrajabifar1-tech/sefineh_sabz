@@ -99,6 +99,17 @@ async function openModePicker(page, consoleMessages) {
 
 async function setAndInspectGuideTheme(page, theme, screenshotName) {
   await page.locator('#settingsBtn').click();
+  await page.waitForTimeout(100);
+  const settingsDebug = await page.evaluate(() => {
+    const ids = ['startOverlay','settingsOverlay','dayModeBtn','nightModeBtn'];
+    return Object.fromEntries(ids.map(id => {
+      const el = document.getElementById(id);
+      if (!el) return [id, null];
+      const s = getComputedStyle(el), r = el.getBoundingClientRect();
+      return [id, {display:s.display, visibility:s.visibility, opacity:s.opacity, rect:{x:r.x,y:r.y,w:r.width,h:r.height}, inline:el.style.display}];
+    }));
+  });
+  console.log('SETTINGS_DEBUG', JSON.stringify(settingsDebug));
   await page.locator(theme === 'day' ? '#dayModeBtn' : '#nightModeBtn').click();
   await page.locator('#closeSettingsBtn').click();
   await page.locator('#guideBtn').click();
