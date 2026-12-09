@@ -1,4 +1,4 @@
-# Green Escape | سفینه سبز
+# Green Escape  سفینه سبز
 
 <p align="center">
   <strong>A mobile-first HTML5 space-action game</strong><br/>
