@@ -11,6 +11,14 @@ updates:
     labels:
       - dependencies
       - automation
+    groups:
+      actions:
+        patterns:
+          - "*"
+        update-types:
+          - major
+          - minor
+          - patch
   - package-ecosystem: gradle
     directory: /android
     schedule:
@@ -22,3 +30,11 @@ updates:
     labels:
       - dependencies
       - automation
+    groups:
+      android-gradle:
+        patterns:
+          - "*"
+        update-types:
+          - major
+          - minor
+          - patch
