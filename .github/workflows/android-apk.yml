@@ -62,7 +62,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.9'
+          gradle-version: '9.6.0'
 
       - name: Bundle game HTML, prepare icon, and build APK
         run: |
