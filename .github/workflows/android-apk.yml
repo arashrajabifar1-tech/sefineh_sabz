@@ -74,8 +74,26 @@ jobs:
       - name: Prepare release files
         run: cp index.html green-escape-v133.0.0.html
 
-      - name: Publish APK and HTML release
+      - name: Check whether this release tag already exists
+        id: release_guard
         if: github.event_name != 'pull_request'
+        env:
+          RELEASE_TAG: v133.0.0
+        run: |
+          set -euo pipefail
+          if ! git ls-remote --tags origin "refs/tags/${RELEASE_TAG}" > "$RUNNER_TEMP/release-tag"; then
+            echo "Could not query remote tags; refusing to publish a release." >&2
+            exit 1
+          fi
+          if [[ -s "$RUNNER_TEMP/release-tag" ]]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release ${RELEASE_TAG} already exists; preserve the published APK."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Release ${RELEASE_TAG} does not exist; a verified main build may publish it."
+          fi
+      - name: Publish APK and HTML release
+        if: github.event_name != 'pull_request' && steps.release_guard.outputs.exists != 'true'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v133.0.0
