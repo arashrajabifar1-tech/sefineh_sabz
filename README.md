@@ -82,10 +82,11 @@ Keep the following values synchronized when preparing a release:
 | `manifest.json`, `sw.js` | PWA metadata and offline shell |
 | `privacy-policy.html` | Privacy information |
 
-## License and asset rights
+## License and attribution
 
-No explicit repository license is currently declared. Before permitting reuse or redistribution, choose a license for the code and confirm separate rights for artwork, music, sound effects, fonts and other game assets. Public visibility alone is not a reuse license.
+Original source code and documentation covered by this repository's license are released under **Apache License 2.0**. Commercial use, modification and redistribution are permitted under its terms. Preserve the copyright and attribution notices in `NOTICE` as required by the license.
 
+This license does **not** automatically cover third-party libraries, fonts, artwork, icons, music, sound effects, binaries, or trademarks. Their respective rights and licenses remain in force. See [LICENSE-SCOPE.md](LICENSE-SCOPE.md) and [NOTICE](NOTICE). The Tizandish name and logo are not licensed for unrestricted use.
 ## Contributing
 
 Keep pull requests focused and include the affected stage, game mode, viewport/device, browser version and reproduction steps. Do not commit credentials, private player data or assets without redistribution permission.
