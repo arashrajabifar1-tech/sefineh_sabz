@@ -82,9 +82,9 @@ Keep the following values synchronized when preparing a release:
 | `manifest.json`, `sw.js` | PWA metadata and offline shell |
 | `privacy-policy.html` | Privacy information |
 
-## License and asset rights
+## License and reuse
 
-No explicit repository license is currently declared. Before permitting reuse or redistribution, choose a license for the code and confirm separate rights for artwork, music, sound effects, fonts and other game assets. Public visibility alone is not a reuse license.
+Original source code and owner-authored documentation in this repository are licensed under the scoped MIT terms in [LICENSE](LICENSE). This does **not** license third-party libraries, frameworks, trademarks, brand names, logos, fonts, artwork, icons, audio, video, models, datasets, proprietary drivers, game assets or other materials owned by someone else; those retain their own license or permission terms. See the scope notice in LICENSE before reuse.
 
 ## Contributing
 
