@@ -57,7 +57,8 @@ jobs:
           if (!html.includes('boss:"halloween_pumpkin_king"')) throw new Error('Halloween boss mapping missing');
           if (!html.includes('halloween_pumpkin')) throw new Error('Pumpkin projectile type missing');
           if (!html.includes('playHalloweenToss:HalloweenTossCue')) throw new Error('Halloween toss audio missing');
-          if (!html.includes('window.__SEFINEH_E2E')) throw new Error('Stage 15 QA hooks missing');
+          if (!html.includes('window.__SEFINEH_E2E')) throw new Error('Aircraft Stage 15 QA hooks missing');
+          if (!html.includes('window.__SEFINEH_BREAKER_E2E')) throw new Error('Air Brick Breaker Stage 15 QA hooks missing');
                     if (!html.includes("level>=15")) throw new Error("Air Brick Breaker must include Stage 15");
           if (!html.includes("['🎃','👻','🦇']")) throw new Error("Air Brick Breaker Stage 15 theme is missing");
           if (!html.includes("۱۵ مرحله کامل شد!")) throw new Error("Persian Stage 15 victory label missing");
