@@ -5,7 +5,7 @@ on:
     branches: [main, staging/green-escape-v136]
     paths:
       - 'index.html'
-      - '.github/workflows/v133-validation.yml'
+      - '.github/workflows/v136-validation.yml'
   pull_request:
     paths:
       - 'index.html'
