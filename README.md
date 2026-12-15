@@ -26,7 +26,7 @@
 
 Green Escape (سفینه سبز) is a mobile-first arcade game built with HTML5 Canvas. The web application is designed for touch screens and supports Persian, English, Arabic and Turkish (Türkiye) interface text.
 
-**Source version declared by the current game:** `133.0.0`  
+**Source version declared by the current game:** `136.0.0`  
 **Main entry point:** `index.html`  
 **Web app shell:** `manifest.json` + `sw.js`  
 **Android project:** `android/`
@@ -36,7 +36,7 @@ Green Escape (سفینه سبز) is a mobile-first arcade game built with HTML5 
 - Main game flow with start, stage selection, settings, pause and game-over states.
 - Touch-oriented controls and responsive layout.
 - Aircraft and Air Brick Breaker gameplay modes.
-- A 14-stage Air Brick Breaker progression and a separately validated Halloween-themed Stage 15 in the main game.
+- A 15-stage Air Brick Breaker progression and a separately validated Halloween-themed Stage 15 in the main game.
 - Stage-specific ambience and effects, including the Halloween boss encounter.
 - Local browser storage for player progress, preferences and game data.
 - Installable PWA shell with offline caching of core assets.
@@ -46,7 +46,7 @@ Green Escape (سفینه سبز) is a mobile-first arcade game built with HTML5 
 1. Clone or download the repository.
 2. Open `index.html` in a modern browser.
 3. Use HTTPS or localhost when testing PWA installation and service-worker behavior.
-4. To build Android, use the GitHub Actions workflow **Build Green Escape v133.0.0 Android APK**.
+4. To build Android, use the GitHub Actions workflow **Build Green Escape v136.0.0 Android APK**.
 
 The Android workflow produces a debug-signed APK for testing. A successful CI build does not replace installation and gameplay checks on a physical Android device.
 
@@ -94,6 +94,6 @@ Keep pull requests focused and include the affected stage, game mode, viewport/d
 
 **سفینه سبز** یک بازی اکشن فضایی HTML5 و Canvas است که برای موبایل بهینه شده و رابط فارسی، انگلیسی، عربی و ترکی استانبولی دارد.
 
-امکانات اصلی شامل مراحل متعدد، حالت آجرشکن هوایی، ذخیره پیشرفت محلی، PWA آفلاین، افکت‌های صوتی مرحله‌ای و مرحله پانزدهم با تم هالووین است. نسخه ثبت‌شده فعلی سورس **133.0.0** است.
+امکانات اصلی شامل مراحل متعدد، حالت آجرشکن هوایی، ذخیره پیشرفت محلی، PWA آفلاین، افکت‌های صوتی مرحله‌ای و مرحله پانزدهم با تم هالووین است. نسخه ثبت‌شده فعلی سورس **136.0.0** است.
 
 برای دریافت آخرین نتیجه ساخت APK و تست مرورگر، صفحه [GitHub Actions](https://github.com/arashrajabifar1-tech/sefineh_sabz/actions) را ببینید. ساخت موفق به‌تنهایی به معنی آزمایش کامل روی گوشی واقعی نیست.
