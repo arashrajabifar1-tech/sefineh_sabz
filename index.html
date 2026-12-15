@@ -1374,6 +1374,40 @@ function oc(a){try{if(!Vl(a)){Zi();return}E=a.mode,Z=a.theme,a.theme!=="poultry"
   function movePaddle(clientX){const rect=canvas.getBoundingClientRect();if(!W||!rect.width)return;const x=(clientX-rect.left)*(W/rect.width);paddle.x=Math.max(0,Math.min(W-paddle.w,x-paddle.w/2));if(mode!=='playing')draw();}
   function open(){updateLabels();overlay.style.display='flex';overlay.setAttribute('aria-hidden','false');document.body.dataset.breakerOpen='1';requestAnimationFrame(()=>{resize();draw();});}
   function close(){overlay.style.display='none';overlay.setAttribute('aria-hidden','true');delete document.body.dataset.breakerOpen;if(mode==='playing')pauseGame();try{launchBtn.focus({preventScroll:true});}catch(_){} }
+  if (new URLSearchParams(window.location.search).has('e2e')) {
+    window.__SEFINEH_BREAKER_E2E = Object.freeze({
+      setStage(stage) {
+        const next = Number(stage);
+        if (!Number.isInteger(next) || next < 1 || next > 15) throw new RangeError('Invalid Air Brick Breaker stage');
+        cancelAnimationFrame(raf);
+        raf = 0;
+        level = next;
+        mode = 'playing';
+        victory = false;
+        setupBricks();
+        resetBall();
+        renderStats();
+        draw();
+        lastTime = 0;
+        raf = requestAnimationFrame(loop);
+        return this.snapshot();
+      },
+      completeStage() {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        bricks.forEach(brick => { brick.alive = false; });
+        loop(performance.now());
+        return this.snapshot();
+      },
+      snapshot() {
+        return {
+          level, mode, victory, brickCount: bricks.length,
+          icons: [...new Set(bricks.map(brick => brick.icon))],
+          status: $('breakerStatus')?.textContent || ''
+        };
+      }
+    });
+  }
   launchBtn.addEventListener('click',open);
   $('breakerCloseBtn').addEventListener('click',close);$('breakerCloseBottomBtn').addEventListener('click',close);
   $('breakerStartBtn').addEventListener('click',startGame);$('breakerPauseBtn').addEventListener('click',pauseGame);
