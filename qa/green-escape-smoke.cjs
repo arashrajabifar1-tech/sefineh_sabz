@@ -98,7 +98,14 @@ async function openModePicker(page, consoleMessages) {
 }
 
 async function setAndInspectGuideTheme(page, theme, screenshotName) {
+  await page.locator('#settingsBtn').waitFor({ state: 'visible' });
   await page.locator('#settingsBtn').click();
+  await page.waitForFunction(() => {
+    const panel = document.getElementById('settingsOverlay');
+    const day = document.getElementById('dayModeBtn');
+    return !!panel && getComputedStyle(panel).display !== 'none' && !!day && getComputedStyle(day).display !== 'none';
+  }, null, { timeout: 8000 });
+  await page.locator(theme === 'day' ? '#dayModeBtn' : '#nightModeBtn').waitFor({ state: 'visible' });
   await page.locator(theme === 'day' ? '#dayModeBtn' : '#nightModeBtn').click();
   await page.locator('#closeSettingsBtn').click();
   await page.locator('#guideBtn').click();
@@ -266,7 +273,7 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
     report.checks.aircraft = { entered: true, stages: stageCount, canvas: aircraftCanvas, ...aircraftFrames };
 
     // AIR BRICK BREAKER: same entry path -> independent canvas and animation loop.
-    await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+    await page.goto('http://127.0.0.1:4173/?e2e=1', { waitUntil: 'domcontentloaded' });
     await page.locator('#startBtn').waitFor({ state: 'visible' });
     await openModePicker(page);
     await page.locator('#breakerQuestBtn').click();
@@ -312,6 +319,21 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
     await page.locator('#breakerPauseBtn').click();
     const resumedFrames = await frameMetrics(page, 700);
     if (resumedFrames.fps < 25) throw new Error('Breaker did not resume its animation loop.');
+    const breakerStage15 = await page.evaluate(() => {
+      const api = window.__SEFINEH_BREAKER_E2E;
+      if (!api) throw new Error('Air Brick Breaker E2E API is missing.');
+      const started = api.setStage(15);
+      const completed = api.completeStage();
+      return { started, completed };
+    });
+    if (breakerStage15.started.level !== 15 || breakerStage15.started.brickCount < 1 ||
+        !breakerStage15.started.icons.some(icon => ['🎃','👻','🦇'].includes(icon))) {
+      throw new Error('Air Brick Breaker Stage 15 did not initialize correctly: ' + JSON.stringify(breakerStage15.started));
+    }
+    if (breakerStage15.completed.mode !== 'over' || !breakerStage15.completed.victory) {
+      throw new Error('Air Brick Breaker Stage 15 did not complete successfully: ' + JSON.stringify(breakerStage15.completed));
+    }
+    report.checks.breakerStage15 = breakerStage15;
     report.checks.airBrickBreaker = {
       entered: true, canvas: breakerCanvas, ...breakerFrames,
       paused: { framesDuringPause: pausedFrames.frames, canvasStable: pausedImageA === pausedImageB },
