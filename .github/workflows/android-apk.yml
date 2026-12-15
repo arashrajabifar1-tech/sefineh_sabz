@@ -93,7 +93,7 @@ jobs:
             echo "Release ${RELEASE_TAG} does not exist; a verified main build may publish it."
           fi
       - name: Publish APK and HTML release
-        if: github.event_name != 'pull_request' && steps.release_guard.outputs.exists != 'true'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.release_guard.outputs.exists != 'true'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v136.0.0
