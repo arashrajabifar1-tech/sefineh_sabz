@@ -1,0 +1,71 @@
+name: Project Forge — Orchestrated Green Escape QA
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/forge-orchestrated-qa.yml'
+      - 'index.html'
+      - 'qa/**'
+      - 'manifest.json'
+      - 'sw.js'
+      - 'android/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forge-green-escape-qa-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  orchestrated-qa:
+    name: Forge inventory, browser execution and evidence verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Check out target project
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check out Project Forge orchestrator
+        uses: actions/checkout@v4
+        with:
+          repository: arashrajabifar1-tech/Project-Forge
+          ref: 148fcdd51d60dd2534957650947e48321e988279
+          path: forge
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install pinned Playwright
+        run: npm install --no-save --no-audit --no-fund playwright@1.56.1
+
+      - name: Install Chromium and Linux dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Project Forge orchestrator
+        working-directory: forge
+        env:
+          FORGE_PROJECT_PROFILE: green-escape
+          FORGE_REPOSITORY: arashrajabifar1-tech/sefineh_sabz
+          FORGE_REF: \${{ github.event.pull_request.head.sha || github.sha }}
+          FORGE_TARGET_DIR: \${{ github.workspace }}
+          FORGE_OUTPUT_DIR: \${{ github.workspace }}/forge-orchestrator-output
+        run: node scripts/forge-orchestrator.cjs
+
+      - name: Upload orchestrator and browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-forge-green-escape-evidence-\${{ github.run_number }}
+          path: |
+            forge-orchestrator-output/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 14
