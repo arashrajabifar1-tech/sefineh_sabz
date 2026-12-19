@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: forge-green-escape-qa-\${{ github.ref }}
+  group: forge-green-escape-qa-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -45,16 +45,16 @@ jobs:
         env:
           FORGE_PROJECT_PROFILE: green-escape
           FORGE_REPOSITORY: arashrajabifar1-tech/sefineh_sabz
-          FORGE_REF: \${{ github.event.pull_request.head.sha || github.sha }}
-          FORGE_TARGET_DIR: \${{ github.workspace }}
-          FORGE_OUTPUT_DIR: \${{ github.workspace }}/forge-orchestrator-output
+          FORGE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+          FORGE_TARGET_DIR: ${{ github.workspace }}
+          FORGE_OUTPUT_DIR: ${{ github.workspace }}/forge-orchestrator-output
         run: node tools/project-forge-orchestrator.cjs
 
       - name: Upload orchestrator and browser evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: project-forge-green-escape-evidence-\${{ github.run_number }}
+          name: project-forge-green-escape-evidence-${{ github.run_number }}
           path: |
             forge-orchestrator-output/
             test-results/
