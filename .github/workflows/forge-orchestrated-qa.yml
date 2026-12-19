@@ -30,14 +30,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out Project Forge orchestrator
-        uses: actions/checkout@v4
-        with:
-          repository: arashrajabifar1-tech/Project-Forge
-          ref: 148fcdd51d60dd2534957650947e48321e988279
-          path: forge
-          persist-credentials: false
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -50,14 +42,13 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run Project Forge orchestrator
-        working-directory: forge
         env:
           FORGE_PROJECT_PROFILE: green-escape
           FORGE_REPOSITORY: arashrajabifar1-tech/sefineh_sabz
           FORGE_REF: \${{ github.event.pull_request.head.sha || github.sha }}
           FORGE_TARGET_DIR: \${{ github.workspace }}
           FORGE_OUTPUT_DIR: \${{ github.workspace }}/forge-orchestrator-output
-        run: node scripts/forge-orchestrator.cjs
+        run: node tools/project-forge-orchestrator.cjs
 
       - name: Upload orchestrator and browser evidence
         if: always()
