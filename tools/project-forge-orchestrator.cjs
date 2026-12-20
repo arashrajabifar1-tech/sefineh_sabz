@@ -6,7 +6,7 @@ const cp = require('node:child_process');
 
 const PROFILE = 'green-escape';
 const EXPECTED_REPOSITORY = 'arashrajabifar1-tech/sefineh_sabz';
-const RELEASE_VERSION = '137.0.0';
+const RELEASE_VERSION = '137.0.1';
 const root = path.resolve(process.env.FORGE_TARGET_DIR || process.cwd());
 const outputDir = path.resolve(process.env.FORGE_OUTPUT_DIR || path.join(process.cwd(), 'forge-orchestrator-output'));
 const timeoutMs = 12 * 60 * 1000;
@@ -66,7 +66,7 @@ function validateReleaseSource(targetRoot) {
   if (runtimeVersion?.[1] !== RELEASE_VERSION) problems.push('Runtime appVersion is not ' + RELEASE_VERSION);
   if (manifestVersion?.[1] !== RELEASE_VERSION) problems.push('Machine-readable changelog version is not ' + RELEASE_VERSION);
   if (cacheVersion?.[1] !== RELEASE_VERSION) problems.push('PWA shell cache is not ' + RELEASE_VERSION);
-  if (Number(androidCode?.[1]) !== 137) problems.push('Android versionCode is not 137');
+  if (Number(androidCode?.[1]) !== 138) problems.push('Android versionCode is not 137');
   if (androidName?.[1] !== RELEASE_VERSION) problems.push('Android versionName is not ' + RELEASE_VERSION);
   if (!readme.includes(String.fromCharCode(96) + RELEASE_VERSION + String.fromCharCode(96))) problems.push('README does not declare ' + RELEASE_VERSION);
   if (!index.includes('getStageAmbienceProfiles:getStageAmbienceProfiles') ||
@@ -131,7 +131,11 @@ function readEvidence(targetRoot) {
       stageMusic.transitions?.length === 15 &&
       stageMusic.mute?.stopped === true &&
       stageMusic.resume?.playing === true &&
-      stageMusic.resume?.currentStage === 15;
+      stageMusic.resume?.currentStage === 15 &&
+      data.checks?.audioOutput?.probe?.contextState === 'running' &&
+      data.checks.audioOutput.probe.musicRms >= 0.00005 &&
+      data.checks.audioOutput.probe.soundRms >= 0.00005 &&
+      data.checks.audioOutput.probe.outputRms >= 0.00005;
     return {
       available: true,
       status: data.status || 'unknown',
@@ -242,7 +246,7 @@ function main() {
   const browserPassed = !!sourceContract && execution.status === 0 && evidence.available &&
     evidence.status === 'PASS' && evidence.audioEvidenceValid &&
     evidence.pageErrors.length === 0 &&
-    ['halloweenStage15', 'guideTheme', 'aircraft', 'airBrickBreaker', 'stageMusic']
+    ['halloweenStage15', 'guideTheme', 'aircraft', 'airBrickBreaker', 'stageMusic', 'audioOutput']
       .every(key => Object.prototype.hasOwnProperty.call(evidence.checks, key));
   stages.browser = {
     status: browserPassed ? 'passed' : 'failed',
