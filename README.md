@@ -26,7 +26,7 @@
 
 Green Escape (سفینه سبز) is a mobile-first arcade game built with HTML5 Canvas. The web application is designed for touch screens and supports Persian, English, Arabic and Turkish (Türkiye) interface text.
 
-**Source version declared by the current game:** `137.0.0`  
+**Source version declared by the current game:** `137.0.1`  
 **Main entry point:** `index.html`  
 **Web app shell:** `manifest.json` + `sw.js`  
 **Android project:** `android/`
@@ -94,6 +94,8 @@ Keep pull requests focused and include the affected stage, game mode, viewport/d
 
 **سفینه سبز** یک بازی اکشن فضایی HTML5 و Canvas است که برای موبایل بهینه شده و رابط فارسی، انگلیسی، عربی و ترکی استانبولی دارد.
 
-امکانات اصلی شامل مراحل متعدد، حالت آجرشکن هوایی، ذخیره پیشرفت محلی، PWA آفلاین، افکت‌های صوتی مرحله‌ای و مرحله پانزدهم با تم هالووین است. نسخه ثبت‌شده فعلی سورس **137.0.0** است.
+امکانات اصلی شامل مراحل متعدد، حالت آجرشکن هوایی، ذخیره پیشرفت محلی، PWA آفلاین، افکت‌های صوتی مرحله‌ای و مرحله پانزدهم با تم هالووین است. نسخه ثبت‌شده فعلی سورس **137.0.1**
+
+Patch release: repairs Web Audio cold-start/resume sequencing and adds real signal-level checks for both music and sound-effects buses. است.
 
 برای دریافت آخرین نتیجه ساخت APK و تست مرورگر، صفحه [GitHub Actions](https://github.com/arashrajabifar1-tech/sefineh_sabz/actions) را ببینید. ساخت موفق به‌تنهایی به معنی آزمایش کامل روی گوشی واقعی نیست.

@@ -2,7 +2,7 @@ name: Project Forge v137 validation and release
 
 on:
   push:
-    branches: [release/green-escape-v137]
+    branches: [release/green-escape-v137, fix/green-escape-v137-audio]
     paths:
       - 'index.html'
       - 'qa/**'
@@ -11,7 +11,7 @@ on:
       - 'sw.js'
       - 'README.md'
       - 'AGENTS.md'
-      - '.github/workflows/forge-v137-release.yml'
+      - '.github/workflows/forge-v137-audio-fix-release.yml'
   pull_request:
     branches: [main]
     paths:
@@ -22,14 +22,14 @@ on:
       - 'sw.js'
       - 'README.md'
       - 'AGENTS.md'
-      - '.github/workflows/forge-v137-release.yml'
+      - '.github/workflows/forge-v137-audio-fix-release.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: green-escape-v137-release-${{ github.ref }}
+  group: green-escape-v137-audio-fix-release-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -125,14 +125,14 @@ jobs:
           cp index.html android/app/src/main/assets/index.html
           cp icon-512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           gradle -p android --no-daemon :app:assembleDebug
-          cp android/app/build/outputs/apk/debug/app-debug.apk release-assets/green-escape-v137.0.0-debug.apk
-          cp index.html release-assets/green-escape-v137.0.0.html
-          (cd release-assets && sha256sum green-escape-v137.0.0-debug.apk green-escape-v137.0.0.html > SHA256SUMS.txt)
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-assets/green-escape-v137.0.1-debug.apk
+          cp index.html release-assets/green-escape-v137.0.1.html
+          (cd release-assets && sha256sum green-escape-v137.0.1-debug.apk green-escape-v137.0.1.html > SHA256SUMS.txt)
 
       - name: Upload verified v137 release files
         uses: actions/upload-artifact@v7
         with:
-          name: green-escape-v137-release-assets
+          name: green-escape-v137-audio-fix-release-assets
           path: release-assets/
           if-no-files-found: error
           retention-days: 30
@@ -140,7 +140,7 @@ jobs:
   publish-release:
     name: Publish v137 GitHub Release
     needs: [forge-qa, android-apk]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/release/green-escape-v137'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/fix/green-escape-v137-audio'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -155,35 +155,35 @@ jobs:
       - name: Refuse to overwrite an existing v137 tag
         run: |
           set -euo pipefail
-          if git ls-remote --exit-code --tags origin refs/tags/v137.0.0 >/dev/null 2>&1; then
-            echo "Tag v137.0.0 already exists; refusing to overwrite the published release."
+          if git ls-remote --exit-code --tags origin refs/tags/v137.0.1 >/dev/null 2>&1; then
+            echo "Tag v137.0.1 already exists; refusing to overwrite the published release."
             exit 1
           fi
 
       - name: Download verified APK and HTML assets
         uses: actions/download-artifact@v7
         with:
-          name: green-escape-v137-release-assets
+          name: green-escape-v137-audio-fix-release-assets
           path: release-assets
 
       - name: Verify release payload
         run: |
           set -euo pipefail
-          test -s release-assets/green-escape-v137.0.0-debug.apk
-          test -s release-assets/green-escape-v137.0.0.html
+          test -s release-assets/green-escape-v137.0.1-debug.apk
+          test -s release-assets/green-escape-v137.0.1.html
           test -s release-assets/SHA256SUMS.txt
           (cd release-assets && sha256sum -c SHA256SUMS.txt)
 
-      - name: Publish v137.0.0 only after all gates pass
+      - name: Publish v137.0.1 only after all gates pass
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v137.0.0
+          tag_name: v137.0.1
           target_commitish: ${{ github.sha }}
-          name: Green Escape v137.0.0
+          name: Green Escape v137.0.1
           generate_release_notes: true
           fail_on_unmatched_files: true
           body: |
-            ## Green Escape v137.0.0
+            ## Green Escape v137.0.1
 
             - Adds 15 distinct original stage music themes generated locally with Web Audio.
             - Works offline and adds no external music files or remote audio dependencies.
@@ -193,6 +193,6 @@ jobs:
             The attached Android APK is a **debug-signed test build**, not a Play Store production-signed package.
             Project Forge source-audit and mobile Chromium evidence are attached to the triggering GitHub Actions run.
           files: |
-            release-assets/green-escape-v137.0.0-debug.apk
-            release-assets/green-escape-v137.0.0.html
+            release-assets/green-escape-v137.0.1-debug.apk
+            release-assets/green-escape-v137.0.1.html
             release-assets/SHA256SUMS.txt

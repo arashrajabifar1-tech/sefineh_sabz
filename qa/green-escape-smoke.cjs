@@ -4,10 +4,19 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const vm = require('node:vm');
 
 const root = process.cwd();
 const resultsDir = path.join(root, 'test-results');
 fs.mkdirSync(resultsDir, { recursive: true });
+
+const sourceHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const inlineScripts = [...sourceHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+for (let index = 0; index < inlineScripts.length; index++) {
+  if (/\bsrc\s*=/.test(inlineScripts[index][1])) continue;
+  new vm.Script(inlineScripts[index][2], { filename: 'index-inline-' + (index + 1) + '.js' });
+}
+
 
 const mime = {
   '.html': 'text/html; charset=utf-8',
@@ -166,7 +175,7 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
     page = await context.newPage();
     page.on('console', msg => consoleMessages.push(msg.type() + ': ' + msg.text()));
     page.setDefaultTimeout(12000);
-    page.on('pageerror', error => allErrors.push(error.message));
+    page.on('pageerror', error => allErrors.push(error.stack || error.message));
     await page.addInitScript(() => {
       const nativeRaf = window.requestAnimationFrame.bind(window);
       window.__greenEscapeRafTicks = 0;
@@ -255,6 +264,32 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
         resume: { playing: resumed.timerActive, currentStage: resumed.stage, contextState: resumed.contextState }
       };
     });
+    const audioOutput = await page.evaluate(async () => {
+      const api = window.__SEFINEH_E2E;
+      api.setSoundEnabled(true);
+      api.setMusicEnabled(true);
+      api.setSoundVolume(0.7);
+      api.setMusicVolume(0.55);
+      api.setStageAmbience(15);
+      const suspendedState = await api.suspendAudioForTest();
+      if (suspendedState !== 'suspended') throw new Error('Could not place AudioContext in the suspended cold-start test state.');
+      // Reproduce the exact production ordering: resume is requested, then music starts immediately.
+      const resumePromise = api.resumeAudio();
+      const immediateStart = api.startMusic();
+      const resumed = await resumePromise;
+      await new Promise(resolve => setTimeout(resolve, 220));
+      const state = api.ambientState();
+      const probe = await api.probeOutput();
+      return { state, probe, suspendedState, resumed, immediateStart };
+    });
+    if (audioOutput.probe.contextState !== 'running' ||
+        audioOutput.probe.musicRms < 0.00005 ||
+        audioOutput.probe.soundRms < 0.00005 ||
+        audioOutput.probe.outputRms < 0.00005 ||
+        audioOutput.state.musicEnabled !== true ||
+        audioOutput.state.timerActive !== true) {
+      throw new Error('Actual Web Audio output is silent or the stage ambience failed to recover: ' + JSON.stringify(audioOutput));
+    }
     const halloweenAudio = await page.evaluate(() => window.__SEFINEH_E2E.audioCheck());
     if (halloweenAudio.ambientStage !== 15 || !halloweenAudio.bossCue || !halloweenAudio.tossCue ||
         !halloweenAudio.victoryCue || halloweenAudio.stageProfiles?.length !== 15 ||
@@ -262,6 +297,7 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
       throw new Error('Halloween sound cues or Stage 15 ambience are not connected: ' + JSON.stringify(halloweenAudio));
     }
     report.checks.stageMusic = stageMusic;
+    report.checks.audioOutput = audioOutput;
     await page.waitForTimeout(250);
     await page.screenshot({ path: path.join(resultsDir, 'halloween-stage-15.png'), fullPage: false });
     report.checks.halloweenStage15 = {
