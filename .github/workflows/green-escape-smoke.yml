@@ -6,6 +6,7 @@ on:
   push:
     branches-ignore:
       - main
+      - release/green-escape-v137
   pull_request:
     branches:
       - main
