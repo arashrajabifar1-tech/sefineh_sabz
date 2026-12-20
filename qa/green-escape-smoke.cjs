@@ -217,10 +217,51 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
     if (!pumpkinHit || !pumpkinHit.hit || pumpkinHit.after !== pumpkinHit.before - 1) {
       throw new Error('Pumpkin projectile did not use the player collision/life system: ' + JSON.stringify(pumpkinHit));
     }
+    const stageMusic = await page.evaluate(async () => {
+      const api = window.__SEFINEH_E2E;
+      const profiles = api.stageAmbienceProfiles();
+      const names = new Set(profiles.map(item => item.name));
+      const melodies = new Set(profiles.map(item => item.notes.join(',')));
+      if (profiles.length !== 15 || names.size !== 15 || melodies.size !== 15 ||
+          profiles.some((item, index) => item.stage !== index + 1 || item.notes.length < 8)) {
+        throw new Error('Expected 15 distinct eight-note stage music profiles: ' + JSON.stringify(profiles));
+      }
+      const transitions = [];
+      for (const profile of profiles) {
+        const state = api.setStageAmbience(profile.stage);
+        if (state.stage !== profile.stage || state.profile !== profile.name ||
+            !state.timerActive || state.activeNodes < 3 || state.contextState !== 'running') {
+          throw new Error('Stage ' + profile.stage + ' ambience did not start cleanly: ' + JSON.stringify(state));
+        }
+        transitions.push({
+          stage: profile.stage, name: profile.name, wave: profile.wave,
+          interval: profile.interval, activeNodes: state.activeNodes
+        });
+        await new Promise(resolve => setTimeout(resolve, 35));
+      }
+      const muted = api.setMusicEnabled(false);
+      if (muted.musicEnabled || muted.timerActive || muted.activeNodes !== 0) {
+        throw new Error('Turning music off did not stop and release the stage ambience: ' + JSON.stringify(muted));
+      }
+      const resumed = api.setMusicEnabled(true);
+      if (!resumed.musicEnabled || !resumed.timerActive || resumed.stage !== 15 ||
+          resumed.contextState !== 'running' || resumed.activeNodes < 3) {
+        throw new Error('Turning music back on did not resume the current stage ambience: ' + JSON.stringify(resumed));
+      }
+      api.setStageAmbience(15);
+      return {
+        profileCount: profiles.length, uniqueNames: names.size, uniqueMelodies: melodies.size,
+        transitions, mute: { stopped: !muted.timerActive && muted.activeNodes === 0 },
+        resume: { playing: resumed.timerActive, currentStage: resumed.stage, contextState: resumed.contextState }
+      };
+    });
     const halloweenAudio = await page.evaluate(() => window.__SEFINEH_E2E.audioCheck());
-    if (halloweenAudio.ambientStage !== 15 || !halloweenAudio.bossCue || !halloweenAudio.tossCue || !halloweenAudio.victoryCue) {
-      throw new Error('Halloween sound cues or ambience are not connected: ' + JSON.stringify(halloweenAudio));
+    if (halloweenAudio.ambientStage !== 15 || !halloweenAudio.bossCue || !halloweenAudio.tossCue ||
+        !halloweenAudio.victoryCue || halloweenAudio.stageProfiles?.length !== 15 ||
+        !halloweenAudio.ambientState?.timerActive || halloweenAudio.ambientState.contextState !== 'running') {
+      throw new Error('Halloween sound cues or Stage 15 ambience are not connected: ' + JSON.stringify(halloweenAudio));
     }
+    report.checks.stageMusic = stageMusic;
     await page.waitForTimeout(250);
     await page.screenshot({ path: path.join(resultsDir, 'halloween-stage-15.png'), fullPage: false });
     report.checks.halloweenStage15 = {
