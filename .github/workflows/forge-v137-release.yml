@@ -45,18 +45,18 @@ jobs:
       FORGE_OUTPUT_DIR: \${{ github.workspace }}/forge-orchestrator-output
     steps:
       - name: Check out target project
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
       - name: Restore pinned Chromium cache
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: \${{ runner.os }}-playwright-1.56.1-chromium
@@ -79,7 +79,7 @@ jobs:
 
       - name: Upload Project Forge and browser evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: project-forge-green-escape-v137-evidence
           path: |
@@ -95,18 +95,18 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Check out verified source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
 
@@ -114,7 +114,7 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.6.0'
 
@@ -130,7 +130,7 @@ jobs:
           (cd release-assets && sha256sum green-escape-v137.0.0-debug.apk green-escape-v137.0.0.html > SHA256SUMS.txt)
 
       - name: Upload verified v137 release files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: green-escape-v137-release-assets
           path: release-assets/
@@ -148,7 +148,7 @@ jobs:
       actions: read
     steps:
       - name: Check out release commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -161,7 +161,7 @@ jobs:
           fi
 
       - name: Download verified APK and HTML assets
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: green-escape-v137-release-assets
           path: release-assets
