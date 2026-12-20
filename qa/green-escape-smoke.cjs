@@ -261,13 +261,17 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
       api.setMusicEnabled(true);
       api.setSoundVolume(0.7);
       api.setMusicVolume(0.55);
-      await api.resumeAudio();
       api.setStageAmbience(15);
-      api.startMusic();
-      await new Promise(resolve => setTimeout(resolve, 180));
+      const suspendedState = await api.suspendAudioForTest();
+      if (suspendedState !== 'suspended') throw new Error('Could not place AudioContext in the suspended cold-start test state.');
+      // Reproduce the exact production ordering: resume is requested, then music starts immediately.
+      const resumePromise = api.resumeAudio();
+      const immediateStart = api.startMusic();
+      const resumed = await resumePromise;
+      await new Promise(resolve => setTimeout(resolve, 220));
       const state = api.ambientState();
       const probe = await api.probeOutput();
-      return { state, probe };
+      return { state, probe, suspendedState, resumed, immediateStart };
     });
     if (audioOutput.probe.contextState !== 'running' ||
         audioOutput.probe.musicRms < 0.00005 ||
