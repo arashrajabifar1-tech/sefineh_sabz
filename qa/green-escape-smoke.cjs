@@ -255,6 +255,28 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
         resume: { playing: resumed.timerActive, currentStage: resumed.stage, contextState: resumed.contextState }
       };
     });
+    const audioOutput = await page.evaluate(async () => {
+      const api = window.__SEFINEH_E2E;
+      api.setSoundEnabled(true);
+      api.setMusicEnabled(true);
+      api.setSoundVolume(0.7);
+      api.setMusicVolume(0.55);
+      await api.resumeAudio();
+      api.setStageAmbience(15);
+      api.startMusic();
+      await new Promise(resolve => setTimeout(resolve, 180));
+      const state = api.ambientState();
+      const probe = await api.probeOutput();
+      return { state, probe };
+    });
+    if (audioOutput.probe.contextState !== 'running' ||
+        audioOutput.probe.musicRms < 0.00005 ||
+        audioOutput.probe.soundRms < 0.00005 ||
+        audioOutput.probe.outputRms < 0.00005 ||
+        audioOutput.state.musicEnabled !== true ||
+        audioOutput.state.timerActive !== true) {
+      throw new Error('Actual Web Audio output is silent or the stage ambience failed to recover: ' + JSON.stringify(audioOutput));
+    }
     const halloweenAudio = await page.evaluate(() => window.__SEFINEH_E2E.audioCheck());
     if (halloweenAudio.ambientStage !== 15 || !halloweenAudio.bossCue || !halloweenAudio.tossCue ||
         !halloweenAudio.victoryCue || halloweenAudio.stageProfiles?.length !== 15 ||
@@ -262,6 +284,7 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
       throw new Error('Halloween sound cues or Stage 15 ambience are not connected: ' + JSON.stringify(halloweenAudio));
     }
     report.checks.stageMusic = stageMusic;
+    report.checks.audioOutput = audioOutput;
     await page.waitForTimeout(250);
     await page.screenshot({ path: path.join(resultsDir, 'halloween-stage-15.png'), fullPage: false });
     report.checks.halloweenStage15 = {
