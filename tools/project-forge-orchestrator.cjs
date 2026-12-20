@@ -132,6 +132,8 @@ function readEvidence(targetRoot) {
       stageMusic.mute?.stopped === true &&
       stageMusic.resume?.playing === true &&
       stageMusic.resume?.currentStage === 15 &&
+      data.checks?.audioOutput?.suspendedState === 'suspended' &&
+      data.checks?.audioOutput?.resumed === true &&
       data.checks?.audioOutput?.probe?.contextState === 'running' &&
       data.checks.audioOutput.probe.musicRms >= 0.00005 &&
       data.checks.audioOutput.probe.soundRms >= 0.00005 &&
