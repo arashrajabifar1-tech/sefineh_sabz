@@ -2,7 +2,7 @@ name: Build Green Escape v136.0.0 Android APK
 
 on:
   push:
-    branches: [main, staging/green-escape-v136]
+    branches: [staging/green-escape-v136]
     paths:
       - 'index.html'
       - 'sw.js'
@@ -11,9 +11,6 @@ on:
       - 'icon-512.png'
       - 'android/**'
       - '.github/workflows/android-apk.yml'
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: write
