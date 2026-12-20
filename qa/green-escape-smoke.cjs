@@ -11,9 +11,9 @@ const resultsDir = path.join(root, 'test-results');
 fs.mkdirSync(resultsDir, { recursive: true });
 
 const sourceHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const inlineScripts = [...sourceHtml.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+const inlineScripts = [...sourceHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
 for (let index = 0; index < inlineScripts.length; index++) {
-  if (/\\bsrc\\s*=/.test(inlineScripts[index][1])) continue;
+  if (/\bsrc\s*=/.test(inlineScripts[index][1])) continue;
   new vm.Script(inlineScripts[index][2], { filename: 'index-inline-' + (index + 1) + '.js' });
 }
 
