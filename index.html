@@ -1273,6 +1273,7 @@ setSoundEnabled:enabled=>{Audio.setSoundOn(enabled);return Audio.getAmbientState
 setMusicVolume:value=>{Audio.setMusicVol(value);return Audio.getAmbientState()},
 setSoundVolume:value=>{Audio.setSoundVol(value);return Audio.getAmbientState()},
 resumeAudio:()=>Audio.init(),
+suspendAudioForTest:async()=>{const c=Audio.getCtx();try{await c.suspend()}catch{}return c.state},
 startMusic:()=>{Audio.startMusic();return Audio.getAmbientState()},
 probeOutput:async()=>{const c=Audio.getCtx();Audio._ln();if(c.state!=="running")try{await c.resume()}catch{}if(c.state!=="running")return{contextState:c.state,musicRms:0,soundRms:0,outputRms:0};const analyser=c.createAnalyser();analyser.fftSize=1024;const master=Audio._ln();master.connect(analyser);const sample=async bus=>{const osc=c.createOscillator(),gain=c.createGain();osc.type="sine";osc.frequency.value=440;gain.gain.value=.12;osc.connect(gain);gain.connect(bus);osc.start();await new Promise(resolve=>setTimeout(resolve,130));const data=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(data);let sum=0;for(const value of data)sum+=value*value;osc.stop();osc.disconnect();gain.disconnect();return Math.sqrt(sum/data.length)};const musicRms=await sample(ca),soundRms=await sample(sa);analyser.disconnect();return{contextState:c.state,musicRms,soundRms,outputRms:Math.max(musicRms,soundRms),musicGain:ca.gain.value,soundGain:sa.gain.value}}
 });
