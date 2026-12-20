@@ -4,10 +4,19 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const vm = require('node:vm');
 
 const root = process.cwd();
 const resultsDir = path.join(root, 'test-results');
 fs.mkdirSync(resultsDir, { recursive: true });
+
+const sourceHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const inlineScripts = [...sourceHtml.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+for (let index = 0; index < inlineScripts.length; index++) {
+  if (/\\bsrc\\s*=/.test(inlineScripts[index][1])) continue;
+  new vm.Script(inlineScripts[index][2], { filename: 'index-inline-' + (index + 1) + '.js' });
+}
+
 
 const mime = {
   '.html': 'text/html; charset=utf-8',
@@ -166,7 +175,7 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
     page = await context.newPage();
     page.on('console', msg => consoleMessages.push(msg.type() + ': ' + msg.text()));
     page.setDefaultTimeout(12000);
-    page.on('pageerror', error => allErrors.push(error.message));
+    page.on('pageerror', error => allErrors.push(error.stack || error.message));
     await page.addInitScript(() => {
       const nativeRaf = window.requestAnimationFrame.bind(window);
       window.__greenEscapeRafTicks = 0;
