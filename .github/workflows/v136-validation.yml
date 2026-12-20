@@ -2,14 +2,10 @@ name: v136.0.0 game validation
 
 on:
   push:
-    branches: [main, staging/green-escape-v136]
+    branches: [staging/green-escape-v136]
     paths:
       - 'index.html'
       - '.github/workflows/v136-validation.yml'
-  pull_request:
-    paths:
-      - 'index.html'
-  workflow_dispatch:
 
 permissions:
   contents: read
