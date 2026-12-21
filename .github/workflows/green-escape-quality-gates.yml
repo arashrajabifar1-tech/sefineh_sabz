@@ -146,7 +146,7 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           sha256sum "$APK" > "$RUNNER_TEMP/apk.sha256"
-          aapt dump badging "$APK" | tee "$RUNNER_TEMP/apk-badging.txt"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee "$RUNNER_TEMP/apk-badging.txt"
           grep -q "package: name='com.tizandish.greenescape.debug'" "$RUNNER_TEMP/apk-badging.txt"
           grep -q "versionName='137.0.1-debug'" "$RUNNER_TEMP/apk-badging.txt"
           mkdir -p android-test-output
