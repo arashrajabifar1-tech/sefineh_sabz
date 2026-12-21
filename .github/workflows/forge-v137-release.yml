@@ -11,7 +11,7 @@ on:
       - 'sw.js'
       - 'README.md'
       - 'AGENTS.md'
-      - '.github/workflows/forge-v137-audio-fix-release.yml'
+      - '.github/workflows/forge-v137-release.yml'
   pull_request:
     branches: [main]
     paths:
@@ -22,7 +22,7 @@ on:
       - 'sw.js'
       - 'README.md'
       - 'AGENTS.md'
-      - '.github/workflows/forge-v137-audio-fix-release.yml'
+      - '.github/workflows/forge-v137-release.yml'
   workflow_dispatch:
 
 permissions:
