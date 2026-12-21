@@ -1,0 +1,162 @@
+name: Green Escape complete quality gates
+
+on:
+  push:
+    branches:
+      - main
+      - 'qa/**'
+    paths:
+      - 'index.html'
+      - 'manifest.json'
+      - 'sw.js'
+      - 'icon-*.png'
+      - 'qa/**'
+      - 'tools/**'
+      - 'android/**'
+      - 'README.md'
+      - 'AGENTS.md'
+      - '.github/workflows/green-escape-quality-gates.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'manifest.json'
+      - 'sw.js'
+      - 'icon-*.png'
+      - 'qa/**'
+      - 'tools/**'
+      - 'android/**'
+      - 'README.md'
+      - 'AGENTS.md'
+      - '.github/workflows/green-escape-quality-gates.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: green-escape-quality-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-quality:
+    name: Source, gameplay, audio and offline PWA validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      FORGE_PROJECT_PROFILE: green-escape
+      FORGE_REPOSITORY: arashrajabifar1-tech/sefineh_sabz
+      FORGE_REF: \${{ github.event.pull_request.head.sha || github.sha }}
+      FORGE_TARGET_DIR: \${{ github.workspace }}
+      FORGE_OUTPUT_DIR: \${{ github.workspace }}/forge-orchestrator-output
+    steps:
+      - name: Check out exact source revision
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install pinned Playwright
+        run: npm install --no-save --no-audit --no-fund playwright@1.56.1
+
+      - name: Install Chromium and operating-system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Validate test scripts and inline JavaScript syntax
+        run: |
+          set -euo pipefail
+          node --check qa/green-escape-smoke.cjs
+          node --check qa/pwa-offline-smoke.cjs
+          node --check tools/project-forge-orchestrator.cjs
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          let checked = 0;
+          for (const [, attrs, source] of scripts) {
+            if (/\bsrc\s*=/.test(attrs) || /application\/(?:ld\+)?json/i.test(attrs)) continue;
+            new vm.Script(source, { filename: 'inline-script-' + (++checked) + '.js' });
+          }
+          if (!checked) throw new Error('No inline JavaScript blocks were syntax-checked.');
+          console.log('Syntax checked ' + checked + ' inline JavaScript blocks.');
+          NODE
+
+      - name: Self-test Project Forge's restricted project profile
+        run: node tools/project-forge-orchestrator.cjs --self-test
+
+      - name: Run full gameplay and audio lifecycle suite
+        run: node tools/project-forge-orchestrator.cjs
+
+      - name: Verify PWA install shell and real offline reload
+        run: node qa/pwa-offline-smoke.cjs
+
+      - name: Upload browser, PWA and Forge evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: green-escape-complete-browser-evidence
+          path: |
+            test-results/
+            forge-orchestrator-output/
+          if-no-files-found: warn
+          retention-days: 14
+
+  android-build:
+    name: Build and inspect Android debug APK
+    needs: browser-quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out the same tested source revision
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Bundle the exact tested HTML and build APK
+        run: |
+          set -euo pipefail
+          mkdir -p android/app/src/main/assets android/app/src/main/res/mipmap-xxxhdpi
+          cp index.html android/app/src/main/assets/index.html
+          cp icon-512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          gradle -p android --no-daemon :app:assembleDebug
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          sha256sum "$APK" > "$RUNNER_TEMP/apk.sha256"
+          aapt dump badging "$APK" | tee "$RUNNER_TEMP/apk-badging.txt"
+          grep -q "package: name='com.tizandish.greenescape.debug'" "$RUNNER_TEMP/apk-badging.txt"
+          grep -q "versionName='137.0.1-debug'" "$RUNNER_TEMP/apk-badging.txt"
+          mkdir -p android-test-output
+          cp "$APK" android-test-output/green-escape-v137.0.1-debug.apk
+          cp "$RUNNER_TEMP/apk.sha256" android-test-output/SHA256SUMS.txt
+
+      - name: Upload inspected Android test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: green-escape-android-debug-build
+          path: android-test-output/
+          if-no-files-found: error
+          retention-days: 14
