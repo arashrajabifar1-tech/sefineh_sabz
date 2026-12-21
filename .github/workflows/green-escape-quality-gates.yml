@@ -35,7 +35,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: green-escape-quality-\${{ github.ref }}
+  group: green-escape-quality-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -46,9 +46,9 @@ jobs:
     env:
       FORGE_PROJECT_PROFILE: green-escape
       FORGE_REPOSITORY: arashrajabifar1-tech/sefineh_sabz
-      FORGE_REF: \${{ github.event.pull_request.head.sha || github.sha }}
-      FORGE_TARGET_DIR: \${{ github.workspace }}
-      FORGE_OUTPUT_DIR: \${{ github.workspace }}/forge-orchestrator-output
+      FORGE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+      FORGE_TARGET_DIR: ${{ github.workspace }}
+      FORGE_OUTPUT_DIR: ${{ github.workspace }}/forge-orchestrator-output
     steps:
       - name: Check out exact source revision
         uses: actions/checkout@v7
