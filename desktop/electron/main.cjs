@@ -1,7 +1,7 @@
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('node:path');
 
-const GAME_ENTRY = path.join(__dirname, '..', '..', 'index.html');
+const GAME_ENTRY = path.join(__dirname, 'game', 'index.html');
 
 function createWindow() {
   const win = new BrowserWindow({
