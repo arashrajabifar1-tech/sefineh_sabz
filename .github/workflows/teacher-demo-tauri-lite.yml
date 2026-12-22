@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - beta/teacher-demo-tauri-lite
+      - fix/tauri-desktop-canvas-qa-v137.0.3
     paths:
       - 'index.html'
       - 'qa/**'
@@ -114,6 +115,7 @@ jobs:
           retention-days: 30
 
   publish-beta:
+    if: github.ref == 'refs/heads/beta/teacher-demo-tauri-lite'
     name: Publish lightweight teacher demo prerelease
     needs: build-windows
     runs-on: ubuntu-latest
