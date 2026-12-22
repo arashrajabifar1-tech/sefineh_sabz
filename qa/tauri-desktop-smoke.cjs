@@ -119,9 +119,6 @@ const {chromium}=require('playwright');
     fs.writeFileSync(path.join(root,'desktop','tauri','dist','desktop-smoke-report.json'),JSON.stringify(report,null,2));
     process.stdout.write(JSON.stringify(report,null,2)+'\n');
     if(pageErrors.length) throw new Error('JavaScript errors: '+pageErrors.join('\n'));
-    const report={viewport:'1180x820 Edge headless (Windows runner)',origin:'localhost HTTP',package:'prepared Tauri local HTML',stageButtons:stageCount,stage15:state,character,boss,audioProfiles:audioProfiles.length,failedRequests,consoleErrors,pageErrors};
-    fs.writeFileSync(path.join(root,'desktop','tauri','dist','desktop-smoke-report.json'),JSON.stringify(report,null,2));
-    process.stdout.write(JSON.stringify(report,null,2)+'\n');
   }finally{
     await context.close();
     await browser.close();
