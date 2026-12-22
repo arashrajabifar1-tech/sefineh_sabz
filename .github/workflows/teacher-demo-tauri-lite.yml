@@ -105,10 +105,15 @@ jobs:
           Write-Host "WebView2 Runtime ready."
       - name: Install Playwright client for WebView2 CDP
         run: npm install --no-save playwright@1.56.1
+      - name: Prepare non-elevated WebView2 automation
+        shell: pwsh
+        run: |
+          winget install --id gerardog.gsudo --accept-source-agreements --accept-package-agreements --silent
+          icacls "$env:GITHUB_WORKSPACE" /grant "Everyone:(OI)(CI)F" /T | Out-Null
       - name: Test the actual Windows EXE in WebView2
         env:
           GREEN_ESCAPE_EXE: artifacts/Green-Escape-Teacher-Demo-137.0.3-Portable-WebView2.exe
-        run: node qa/tauri-windows-smoke.cjs
+        run: sudo --integrity Medium node qa/tauri-windows-smoke.cjs
       - name: Upload real WebView2 screenshots and report
         if: always()
         uses: actions/upload-artifact@v7
