@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { chromium } = require('playwright');
-const exe = process.env.GREEN_ESCAPE_EXE || path.resolve('artifacts/Green-Escape-Teacher-Demo-137.0.3-Portable-WebView2.exe');
+const exe = process.env.GREEN_ESCAPE_EXE || path.resolve('artifacts/Green-Escape-Teacher-Demo-137.0.4-Portable-WebView2.exe');
 const outDir = path.resolve('test-results/tauri-windows');
 fs.mkdirSync(outDir, { recursive: true });
 const errors = [];
@@ -112,12 +112,24 @@ async function visibleCanvas(page) {
       if (await button.evaluate(el => el.classList.contains('locked'))) throw new Error('Stage ' + stage + ' is locked in the desktop teacher demo.');
       await button.click();
       await page.waitForFunction(() => document.body.classList.contains('game-active'));
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(stage === 15 ? 1800 : 700);
       const canvas = await visibleCanvas(page);
       if (!canvas.exists || !canvas.painted || canvas.width < 100 || canvas.height < 100) {
         throw new Error('Stage ' + stage + ' canvas is blank or incorrectly sized: ' + JSON.stringify(canvas));
       }
-      stageResults.push({ stage, canvas });
+      const playerSize = await page.evaluate(() => window.GameState?.get?.().player?.size ?? null);
+      if (playerSize === null || playerSize < 80) {
+        throw new Error('Desktop aircraft is too small at stage ' + stage + ': ' + playerSize);
+      }
+      let enemySize = null;
+      if (stage === 15) {
+        await page.waitForFunction(() => (window.GameState?.get?.().enemies || []).length > 0, null, { timeout: 8000 });
+        enemySize = await page.evaluate(() => window.GameState.get().enemies[0]?.size ?? null);
+        if (enemySize === null || enemySize < 50) {
+          throw new Error('Desktop stage 15 enemy characters are too small: ' + enemySize);
+        }
+      }
+      stageResults.push({ stage, playerSize, enemySize, canvas });
       await page.screenshot({ path: path.join(outDir, 'stage-' + String(stage).padStart(2, '0') + '.png') });
       if (stage < 15) {
         await page.evaluate(() => window.SEFINEH_START_AIRCRAFT());
