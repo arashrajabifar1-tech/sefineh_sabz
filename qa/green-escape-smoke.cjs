@@ -4,10 +4,19 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const vm = require('node:vm');
 
 const root = process.cwd();
 const resultsDir = path.join(root, 'test-results');
 fs.mkdirSync(resultsDir, { recursive: true });
+
+const sourceHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const inlineScripts = [...sourceHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+for (let index = 0; index < inlineScripts.length; index++) {
+  if (/\bsrc\s*=/.test(inlineScripts[index][1])) continue;
+  new vm.Script(inlineScripts[index][2], { filename: 'index-inline-' + (index + 1) + '.js' });
+}
+
 
 const mime = {
   '.html': 'text/html; charset=utf-8',
@@ -98,7 +107,14 @@ async function openModePicker(page, consoleMessages) {
 }
 
 async function setAndInspectGuideTheme(page, theme, screenshotName) {
+  await page.locator('#settingsBtn').waitFor({ state: 'visible' });
   await page.locator('#settingsBtn').click();
+  await page.waitForFunction(() => {
+    const panel = document.getElementById('settingsOverlay');
+    const day = document.getElementById('dayModeBtn');
+    return !!panel && getComputedStyle(panel).display !== 'none' && !!day && getComputedStyle(day).display !== 'none';
+  }, null, { timeout: 8000 });
+  await page.locator(theme === 'day' ? '#dayModeBtn' : '#nightModeBtn').waitFor({ state: 'visible' });
   await page.locator(theme === 'day' ? '#dayModeBtn' : '#nightModeBtn').click();
   await page.locator('#closeSettingsBtn').click();
   await page.locator('#guideBtn').click();
@@ -159,7 +175,7 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
     page = await context.newPage();
     page.on('console', msg => consoleMessages.push(msg.type() + ': ' + msg.text()));
     page.setDefaultTimeout(12000);
-    page.on('pageerror', error => allErrors.push(error.message));
+    page.on('pageerror', error => allErrors.push(error.stack || error.message));
     await page.addInitScript(() => {
       const nativeRaf = window.requestAnimationFrame.bind(window);
       window.__greenEscapeRafTicks = 0;
@@ -210,10 +226,78 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
     if (!pumpkinHit || !pumpkinHit.hit || pumpkinHit.after !== pumpkinHit.before - 1) {
       throw new Error('Pumpkin projectile did not use the player collision/life system: ' + JSON.stringify(pumpkinHit));
     }
-    const halloweenAudio = await page.evaluate(() => window.__SEFINEH_E2E.audioCheck());
-    if (halloweenAudio.ambientStage !== 15 || !halloweenAudio.bossCue || !halloweenAudio.tossCue || !halloweenAudio.victoryCue) {
-      throw new Error('Halloween sound cues or ambience are not connected: ' + JSON.stringify(halloweenAudio));
+    const stageMusic = await page.evaluate(async () => {
+      const api = window.__SEFINEH_E2E;
+      const profiles = api.stageAmbienceProfiles();
+      const names = new Set(profiles.map(item => item.name));
+      const melodies = new Set(profiles.map(item => item.notes.join(',')));
+      if (profiles.length !== 15 || names.size !== 15 || melodies.size !== 15 ||
+          profiles.some((item, index) => item.stage !== index + 1 || item.notes.length < 8)) {
+        throw new Error('Expected 15 distinct eight-note stage music profiles: ' + JSON.stringify(profiles));
+      }
+      const transitions = [];
+      for (const profile of profiles) {
+        const state = api.setStageAmbience(profile.stage);
+        if (state.stage !== profile.stage || state.profile !== profile.name ||
+            !state.timerActive || state.activeNodes < 3 || state.contextState !== 'running') {
+          throw new Error('Stage ' + profile.stage + ' ambience did not start cleanly: ' + JSON.stringify(state));
+        }
+        transitions.push({
+          stage: profile.stage, name: profile.name, wave: profile.wave,
+          interval: profile.interval, activeNodes: state.activeNodes
+        });
+        await new Promise(resolve => setTimeout(resolve, 35));
+      }
+      const muted = api.setMusicEnabled(false);
+      if (muted.musicEnabled || muted.timerActive || muted.activeNodes !== 0) {
+        throw new Error('Turning music off did not stop and release the stage ambience: ' + JSON.stringify(muted));
+      }
+      const resumed = api.setMusicEnabled(true);
+      if (!resumed.musicEnabled || !resumed.timerActive || resumed.stage !== 15 ||
+          resumed.contextState !== 'running' || resumed.activeNodes < 3) {
+        throw new Error('Turning music back on did not resume the current stage ambience: ' + JSON.stringify(resumed));
+      }
+      api.setStageAmbience(15);
+      return {
+        profileCount: profiles.length, uniqueNames: names.size, uniqueMelodies: melodies.size,
+        transitions, mute: { stopped: !muted.timerActive && muted.activeNodes === 0 },
+        resume: { playing: resumed.timerActive, currentStage: resumed.stage, contextState: resumed.contextState }
+      };
+    });
+    const audioOutput = await page.evaluate(async () => {
+      const api = window.__SEFINEH_E2E;
+      api.setSoundEnabled(true);
+      api.setMusicEnabled(true);
+      api.setSoundVolume(0.7);
+      api.setMusicVolume(0.55);
+      api.setStageAmbience(15);
+      const suspendedState = await api.suspendAudioForTest();
+      if (suspendedState !== 'suspended') throw new Error('Could not place AudioContext in the suspended cold-start test state.');
+      // Reproduce the exact production ordering: resume is requested, then music starts immediately.
+      const resumePromise = api.resumeAudio();
+      const immediateStart = api.startMusic();
+      const resumed = await resumePromise;
+      await new Promise(resolve => setTimeout(resolve, 220));
+      const state = api.ambientState();
+      const probe = await api.probeOutput();
+      return { state, probe, suspendedState, resumed, immediateStart };
+    });
+    if (audioOutput.probe.contextState !== 'running' ||
+        audioOutput.probe.musicRms < 0.00005 ||
+        audioOutput.probe.soundRms < 0.00005 ||
+        audioOutput.probe.outputRms < 0.00005 ||
+        audioOutput.state.musicEnabled !== true ||
+        audioOutput.state.timerActive !== true) {
+      throw new Error('Actual Web Audio output is silent or the stage ambience failed to recover: ' + JSON.stringify(audioOutput));
     }
+    const halloweenAudio = await page.evaluate(() => window.__SEFINEH_E2E.audioCheck());
+    if (halloweenAudio.ambientStage !== 15 || !halloweenAudio.bossCue || !halloweenAudio.tossCue ||
+        !halloweenAudio.victoryCue || halloweenAudio.stageProfiles?.length !== 15 ||
+        !halloweenAudio.ambientState?.timerActive || halloweenAudio.ambientState.contextState !== 'running') {
+      throw new Error('Halloween sound cues or Stage 15 ambience are not connected: ' + JSON.stringify(halloweenAudio));
+    }
+    report.checks.stageMusic = stageMusic;
+    report.checks.audioOutput = audioOutput;
     await page.waitForTimeout(250);
     await page.screenshot({ path: path.join(resultsDir, 'halloween-stage-15.png'), fullPage: false });
     report.checks.halloweenStage15 = {
@@ -266,7 +350,7 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
     report.checks.aircraft = { entered: true, stages: stageCount, canvas: aircraftCanvas, ...aircraftFrames };
 
     // AIR BRICK BREAKER: same entry path -> independent canvas and animation loop.
-    await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+    await page.goto('http://127.0.0.1:4173/?e2e=1', { waitUntil: 'domcontentloaded' });
     await page.locator('#startBtn').waitFor({ state: 'visible' });
     await openModePicker(page);
     await page.locator('#breakerQuestBtn').click();
@@ -312,6 +396,21 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
     await page.locator('#breakerPauseBtn').click();
     const resumedFrames = await frameMetrics(page, 700);
     if (resumedFrames.fps < 25) throw new Error('Breaker did not resume its animation loop.');
+    const breakerStage15 = await page.evaluate(() => {
+      const api = window.__SEFINEH_BREAKER_E2E;
+      if (!api) throw new Error('Air Brick Breaker E2E API is missing.');
+      const started = api.setStage(15);
+      const completed = api.completeStage();
+      return { started, completed };
+    });
+    if (breakerStage15.started.level !== 15 || breakerStage15.started.brickCount < 1 ||
+        !breakerStage15.started.icons.some(icon => ['🎃','👻','🦇'].includes(icon))) {
+      throw new Error('Air Brick Breaker Stage 15 did not initialize correctly: ' + JSON.stringify(breakerStage15.started));
+    }
+    if (breakerStage15.completed.mode !== 'over' || !breakerStage15.completed.victory) {
+      throw new Error('Air Brick Breaker Stage 15 did not complete successfully: ' + JSON.stringify(breakerStage15.completed));
+    }
+    report.checks.breakerStage15 = breakerStage15;
     report.checks.airBrickBreaker = {
       entered: true, canvas: breakerCanvas, ...breakerFrames,
       paused: { framesDuringPause: pausedFrames.frames, canvasStable: pausedImageA === pausedImageB },

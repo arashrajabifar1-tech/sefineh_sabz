@@ -1,14 +1,15 @@
-name: v133.0.0 game validation
+name: Green Escape v137 source and audio validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, desktop/green-escape-v137-electron]
     paths:
       - 'index.html'
       - '.github/workflows/v133-validation.yml'
   pull_request:
     paths:
       - 'index.html'
+      - '.github/workflows/v133-validation.yml'
   workflow_dispatch:
 
 permissions:
@@ -33,7 +34,7 @@ jobs:
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
           const version = html.match(/name="x-game-version" content="([^"]+)"/i) || html.match(/content="([^"]+)" name="x-game-version"/i);
-          if (!version || version[1] !== '133.0.0') throw new Error('Version stamp mismatch');
+          if (!version || version[1] !== '137.0.1') throw new Error('Version stamp mismatch');
           const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
           let checked = 0;
           for (const [, attrs, code] of scripts) {
@@ -43,7 +44,7 @@ jobs:
           }
           if (!checked) throw new Error('No inline scripts checked');
           const required = [1,2,3,4,5,10,12,15];
-          const profileStart = html.indexOf('const profiles=');
+          const profileStart = html.indexOf('const STAGE_AMBIENT_PROFILES=');
           if (profileStart < 0) throw new Error('Stage ambience profile map missing');
           const profileSource = html.slice(profileStart, profileStart + 1800);
           for (const n of required) {
