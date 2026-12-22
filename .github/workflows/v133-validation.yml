@@ -1,4 +1,4 @@
-name: v133.0.0 game validation
+name: Green Escape v137 source and audio validation
 
 on:
   push:
@@ -33,7 +33,7 @@ jobs:
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
           const version = html.match(/name="x-game-version" content="([^"]+)"/i) || html.match(/content="([^"]+)" name="x-game-version"/i);
-          if (!version || version[1] !== '133.0.0') throw new Error('Version stamp mismatch');
+          if (!version || version[1] !== '137.0.1') throw new Error('Version stamp mismatch');
           const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
           let checked = 0;
           for (const [, attrs, code] of scripts) {
