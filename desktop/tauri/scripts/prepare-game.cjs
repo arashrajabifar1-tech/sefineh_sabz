@@ -6,13 +6,17 @@ const source = path.join(root, 'index.html');
 const outputDir = path.resolve(__dirname, '..', 'dist');
 const output = path.join(outputDir, 'index.html');
 
+function countMatches(input, pattern) {
+  const flags = pattern.flags.includes('g') ? pattern.flags : pattern.flags + 'g';
+  return [...input.matchAll(new RegExp(pattern.source, flags))].length;
+}
 function replaceExactlyOnce(input, pattern, replacement, label) {
-  const count = [...input.matchAll(pattern)].length;
+  const count = countMatches(input, pattern);
   if (count !== 1) throw new Error(label + ': expected one match, found ' + count);
   return input.replace(pattern, replacement);
 }
 function removeExactlyOnce(input, pattern, label) {
-  const count = [...input.matchAll(pattern)].length;
+  const count = countMatches(input, pattern);
   if (count !== 1) throw new Error(label + ': expected one match, found ' + count);
   return input.replace(pattern, '');
 }
