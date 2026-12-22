@@ -1,9 +1,10 @@
-name: Green Escape Lightweight Teacher Demo
+name: Green Escape Lightweight Teacher Demo — WebView2 verified
 
 on:
   push:
     branches:
       - beta/teacher-demo-tauri-lite
+      - fix/tauri-desktop-canvas-qa-v137.0.3
     paths:
       - 'index.html'
       - 'qa/**'
@@ -83,13 +84,28 @@ jobs:
             $app = Get-ChildItem $release -Filter "*.exe" -File | Where-Object { $_.FullName -notmatch "\\bundle\\" } | Select-Object -First 1
           }
           if (-not $app) { throw "Tauri application executable not found" }
-          Copy-Item $app.FullName "artifacts/Green-Escape-Teacher-Demo-137.0.2-Portable-WebView2.exe"
+          Copy-Item $app.FullName "artifacts/Green-Escape-Teacher-Demo-137.0.3-Portable-WebView2.exe"
           $installer = Get-ChildItem "$release/bundle/nsis" -Filter "*.exe" -File | Select-Object -First 1
           if (-not $installer) { throw "NSIS installer not found" }
-          Copy-Item $installer.FullName "artifacts/Green-Escape-Teacher-Demo-137.0.2-Setup-WebView2.exe"
+          Copy-Item $installer.FullName "artifacts/Green-Escape-Teacher-Demo-137.0.3-Setup-WebView2.exe"
           Get-ChildItem artifacts -File | ForEach-Object {
             [PSCustomObject]@{ Name=$_.Name; SizeMB=[math]::Round($_.Length / 1MB, 2) }
           } | Format-Table -AutoSize
+
+      - name: Install Playwright client for WebView2 CDP
+        run: npm install --no-save playwright@1.56.1
+      - name: Test the actual Windows EXE in WebView2
+        env:
+          GREEN_ESCAPE_EXE: artifacts/Green-Escape-Teacher-Demo-137.0.3-Portable-WebView2.exe
+        run: node qa/tauri-windows-smoke.cjs
+      - name: Upload real WebView2 screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: green-escape-tauri-webview2-evidence
+          path: test-results/tauri-windows/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Upload lightweight Windows builds
         uses: actions/upload-artifact@v7
         with:
@@ -99,6 +115,7 @@ jobs:
           retention-days: 30
 
   publish-beta:
+    if: github.ref == 'refs/heads/beta/teacher-demo-tauri-lite'
     name: Publish lightweight teacher demo prerelease
     needs: build-windows
     runs-on: ubuntu-latest
@@ -110,14 +127,16 @@ jobs:
       - name: Publish separate lightweight beta
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: teacher-demo-beta-v137.0.2
+          tag_name: teacher-demo-beta-v137.0.3
           target_commitish: beta/teacher-demo-tauri-lite
-          name: Green Escape — Teacher Demo Beta (Lightweight)
+          name: Green Escape — Teacher Demo Beta 137.0.3 (WebView2 verified)
           body: |
             Lightweight Windows desktop wrapper built with Tauri and the Windows WebView2 runtime.
 
             - Keeps the teacher-demo game and hides Store/Guide entry buttons.
             - Uses the Windows WebView2 runtime instead of bundling Chromium.
+            - The Windows workflow launches the built EXE itself and checks visible Canvas rendering in all 15 aircraft stages before publishing.
+            - The desktop teacher build hides the Air Brick Breaker mode.
             - Portable EXE requires WebView2 Runtime to already be installed.
             - Setup EXE uses the WebView2 bootstrapper mode and may need internet to install the runtime.
             - This is a separate beta wrapper, not a new stable game release.
