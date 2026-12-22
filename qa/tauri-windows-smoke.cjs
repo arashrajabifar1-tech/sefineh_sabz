@@ -11,7 +11,7 @@ const consoleErrors = [];
 let child;
 let browser;
 
-async function waitForEndpoint(url, timeoutMs = 30000) {
+async function waitForEndpoint(url, child, timeoutMs = 30000) {
   const started = Date.now();
   let lastError;
   while (Date.now() - started < timeoutMs) {
@@ -19,6 +19,7 @@ async function waitForEndpoint(url, timeoutMs = 30000) {
       const response = await fetch(url);
       if (response.ok) return response.json();
     } catch (error) { lastError = error; }
+    if (child && child.exitCode !== null) throw new Error('The Tauri EXE exited before WebView2 became ready (exit code ' + child.exitCode + ').');
     await new Promise(resolve => setTimeout(resolve, 300));
   }
   throw new Error('WebView2 remote-debugging endpoint did not become ready: ' + (lastError?.message || url));
@@ -57,11 +58,11 @@ async function visibleCanvas(page) {
     if (!fs.existsSync(exe)) throw new Error('Built EXE not found: ' + exe);
     child = spawn(exe, [], {
       windowsHide: false,
-      env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222 --remote-allow-origins=*' },
+      env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222 --remote-allow-origins=*', WEBVIEW2_USER_DATA_FOLDER: path.resolve(outDir, 'webview2-profile') },
       stdio: 'ignore'
     });
     child.on('error', error => errors.push('process: ' + error.message));
-    await waitForEndpoint('http://127.0.0.1:9222/json/version');
+    await waitForEndpoint('http://127.0.0.1:9222/json/version', child);
     browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
     const contexts = browser.contexts();
     if (!contexts.length) throw new Error('No WebView2 browser context was exposed.');
