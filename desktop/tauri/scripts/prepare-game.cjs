@@ -76,7 +76,7 @@ function buildAircraftOnlyHtml(original) {
   html = replaceExactlyOnce(html, /function wi\(a\)\{return a<=2\?40:a<=4\?34:a<=6\?28:24\}/,
     'function wi(a){let t=Math.max(1,Math.min(1.5,(P||390)/390));return(a<=2?40:a<=4?34:a<=6?28:24)*t}', 'Player size scale');
   html = replaceExactlyOnce(html, /m=\{x:P\/2-20,y:w\/2-20,size:wi\(Pa\(\)\),targetX:P\/2-20,targetY:w\/2-20\}/,
-    'let s=wi(Pa());m={x:P/2-s/2,y:w/2-s/2,size:s,targetX:P/2-s/2,targetY:w/2-s/2}', 'Player centering');
+    'm={x:P/2-wi(Pa())/2,y:w/2-wi(Pa())/2,size:wi(Pa()),targetX:P/2-wi(Pa())/2,targetY:w/2-wi(Pa())/2}', 'Player centering');
   html = replaceExactlyOnce(html, /let u=a\?60\+Math\.random\(\)\*20:C==="animal_farm"\?34\+Math\.random\(\)\*12:24\+Math\.random\(\)\*14,o,c,f,d=Ea\(pe,u\)/,
     'let u=(a?60+Math.random()*20:C==="animal_farm"?34+Math.random()*12:24+Math.random()*14)*Math.max(1,Math.min(1.5,(P||390)/390)),o,c,f,d=Ea(pe,u)', 'Enemy size scale');
   html = replaceExactlyOnce(html, /snapshot:\(\)=>\(\{selectedTheme:Z,renderTheme:C,mode:E,ambientStage:Audio\.getAmbientStage\(\),enemyCount:z\.length,lives:it\}\)/,
