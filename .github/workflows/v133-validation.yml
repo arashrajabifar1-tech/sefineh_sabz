@@ -2,13 +2,14 @@ name: Green Escape v137 source and audio validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, desktop/green-escape-v137-electron]
     paths:
       - 'index.html'
       - '.github/workflows/v133-validation.yml'
   pull_request:
     paths:
       - 'index.html'
+      - '.github/workflows/v133-validation.yml'
   workflow_dispatch:
 
 permissions:
