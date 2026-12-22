@@ -1,0 +1,49 @@
+{
+  "name": "green-escape-desktop",
+  "version": "137.0.1",
+  "private": true,
+  "description": "Green Escape (Sefineh Sabz) offline Windows desktop game",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis portable --x64",
+    "check": "node -e \"const fs=require('node:fs'); if(!fs.existsSync('../../index.html')) process.exit(1); const h=fs.readFileSync('../../index.html','utf8'); if(!/137\\.0\\.1/.test(h)) process.exit(2); console.log('Green Escape source/version check passed');\""
+  },
+  "devDependencies": {
+    "electron": "38.2.0",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "studio.tizandish.greescape",
+    "productName": "Green Escape",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "package.json",
+      "../../index.html",
+      "!release/**"
+    ],
+    "extraMetadata": {
+      "main": "main.cjs"
+    },
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "Green-Escape-137.0.1-Portable.exe"
+    },
+    "artifactName": "Green-Escape-137.0.1-${productName}-${arch}.${ext}"
+  }
+}
