@@ -1,0 +1,12 @@
+[package]
+name = "green-escape-teacher-demo"
+version = "137.0.2"
+description = "Green Escape Teacher Demo Beta"
+authors = ["Tizandish Studio"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2" }
+
+[dependencies]
+tauri = { version = "2" }
