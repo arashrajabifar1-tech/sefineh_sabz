@@ -1,6 +1,6 @@
 [package]
 name = "green-escape-teacher-demo"
-version = "137.0.2"
+version = "137.0.3"
 description = "Green Escape Teacher Demo Beta"
 authors = ["Tizandish Studio"]
 edition = "2021"

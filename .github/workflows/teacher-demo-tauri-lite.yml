@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - beta/teacher-demo-tauri-lite
+      - fix/teacher-demo-v137.0.3
     paths:
       - 'index.html'
       - 'qa/**'
@@ -16,7 +17,7 @@ permissions:
 
 jobs:
   browser-smoke:
-    name: Validate demo gameplay, audio and simplified menu
+    name: Validate source gameplay, audio and aircraft stage 15
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -28,40 +29,58 @@ jobs:
         run: npm install --no-save playwright@1.56.1
       - name: Install Chromium
         run: npx playwright install chromium
-      - name: Run existing gameplay, audio and demo-menu checks
+      - name: Run existing mobile gameplay and audio checks
         run: node qa/green-escape-smoke.cjs
-      - name: Upload test evidence
+      - name: Upload source test evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: green-escape-tauri-lite-test-evidence
+          name: green-escape-v137.0.3-source-test-evidence
           path: test-results/
           if-no-files-found: warn
           retention-days: 14
 
   build-windows:
-    name: Build lightweight Tauri WebView2 EXE and installer
+    name: Build and verify lightweight aircraft-only Windows EXE
     needs: browser-smoke
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - name: Prepare aircraft-only desktop payload
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path desktop/tauri/dist, artifacts | Out-Null
+          node desktop/tauri/scripts/prepare-game.cjs
+          node --check desktop/tauri/scripts/prepare-game.cjs
+      - name: Install Playwright for Windows Edge smoke test
+        run: npm install --no-save playwright@1.56.1
+      - name: Test packaged game at desktop dimensions in Microsoft Edge
+        run: node qa/tauri-desktop-smoke.cjs
+      - name: Upload Windows desktop QA evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: green-escape-v137.0.3-desktop-qa
+          path: |
+            desktop/tauri/dist/prepare-report.json
+            desktop/tauri/dist/desktop-smoke-report.json
+            desktop/tauri/dist/desktop-stage-15.png
+          if-no-files-found: warn
+          retention-days: 14
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
-      - name: Cache Rust build
+      - name: Cache Rust build artifacts
         uses: swatinem/rust-cache@v2
         with:
           workspaces: desktop/tauri/src-tauri
       - name: Install NSIS
         run: choco install nsis --yes --no-progress
-      - name: Prepare the single-file game
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path desktop/tauri/dist, artifacts | Out-Null
-          Copy-Item index.html desktop/tauri/dist/index.html
+      - name: Install NSIS
+        run: choco install nsis --yes --no-progress
       - name: Generate the required Windows app icon
         shell: pwsh
         run: |
@@ -74,7 +93,7 @@ jobs:
       - name: Build Tauri application and NSIS installer
         working-directory: desktop/tauri
         run: npx tauri build --bundles nsis
-      - name: Collect and measure lightweight outputs
+      - name: Collect, measure and hash lightweight outputs
         shell: pwsh
         run: |
           $release = "desktop/tauri/src-tauri/target/release"
@@ -83,65 +102,47 @@ jobs:
             $app = Get-ChildItem $release -Filter "*.exe" -File | Where-Object { $_.FullName -notmatch "\\bundle\\" } | Select-Object -First 1
           }
           if (-not $app) { throw "Tauri application executable not found" }
-          Copy-Item $app.FullName "artifacts/Green-Escape-Teacher-Demo-137.0.2-Portable-WebView2.exe"
+          Copy-Item $app.FullName "artifacts/Green-Escape-Teacher-Demo-137.0.3-Portable-WebView2.exe"
           $installer = Get-ChildItem "$release/bundle/nsis" -Filter "*.exe" -File | Select-Object -First 1
           if (-not $installer) { throw "NSIS installer not found" }
-          Copy-Item $installer.FullName "artifacts/Green-Escape-Teacher-Demo-137.0.2-Setup-WebView2.exe"
+          Copy-Item $installer.FullName "artifacts/Green-Escape-Teacher-Demo-137.0.3-Setup-WebView2.exe"
           Get-ChildItem artifacts -File | ForEach-Object {
-            [PSCustomObject]@{ Name=$_.Name; SizeMB=[math]::Round($_.Length / 1MB, 2) }
+            $hash = Get-FileHash $_.FullName -Algorithm SHA256
+            [PSCustomObject]@{ Name=$_.Name; SizeBytes=$_.Length; SizeMB=[math]::Round($_.Length / 1MB, 2); SHA256=$hash.Hash }
           } | Format-Table -AutoSize
-      - name: Upload lightweight Windows builds
+      - name: Upload aircraft-only Windows builds
         uses: actions/upload-artifact@v7
         with:
-          name: green-escape-teacher-demo-tauri-lite-windows
+          name: green-escape-teacher-demo-v137.0.3-windows
           path: artifacts/*.exe
           if-no-files-found: error
           retention-days: 30
 
   publish-beta:
-    name: Publish lightweight teacher demo prerelease
+    name: Publish aircraft-only lightweight teacher demo
     needs: build-windows
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v7
         with:
-          name: green-escape-teacher-demo-tauri-lite-windows
+          name: green-escape-teacher-demo-v137.0.3-windows
           path: release-assets
       - name: Publish separate lightweight beta
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: teacher-demo-beta-v137.0.2
-          target_commitish: beta/teacher-demo-tauri-lite
-          name: Green Escape — Teacher Demo Beta (Lightweight)
+          tag_name: teacher-demo-beta-v137.0.3
+          target_commitish: fix/teacher-demo-v137.0.3
+          name: Green Escape — Aircraft Only Desktop Beta v137.0.3
           body: |
-            Lightweight Windows desktop wrapper built with Tauri and the Windows WebView2 runtime.
+            Lightweight Windows desktop beta built with Tauri and WebView2.
 
-            - Keeps the teacher-demo game and hides Store/Guide entry buttons.
-            - Uses the Windows WebView2 runtime instead of bundling Chromium.
+            - The desktop package contains only the main aircraft game; the Breaker mode, its launch button, overlay and game module are removed from this EXE package.
+            - All 15 aircraft stages are retained, including the Halloween Stage 15 and Pumpkin King boss.
+            - Plane and standard enemy sizes scale up on wider desktop windows (capped to avoid oversized sprites).
+            - The build runs the mobile Chromium regression suite and a separate Windows Edge desktop-size smoke test before compiling.
             - Portable EXE requires WebView2 Runtime to already be installed.
-            - Setup EXE uses the WebView2 bootstrapper mode and may need internet to install the runtime.
-            - This is a separate beta wrapper, not a new stable game release.
+            - Setup EXE uses the WebView2 bootstrapper mode; installing a missing runtime requires internet.
+            - This is a separate beta wrapper, not a new stable mobile/web release.
           prerelease: true
           make_latest: false
           files: release-assets/*
-      - name: Remove oversized Electron EXEs from the previous beta
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: pwsh
-        run: |
-          $headers = @{
-            Authorization = "Bearer $env:GH_TOKEN"
-            Accept = "application/vnd.github+json"
-            "X-GitHub-Api-Version" = "2022-11-28"
-          }
-          $release = Invoke-RestMethod -Headers $headers -Uri "https://api.github.com/repos/arashrajabifar1-tech/sefineh_sabz/releases/tags/teacher-demo-beta-v137.0.1"
-          $largeNames = @(
-            "Green-Escape-Teacher-Demo-137.0.1-Portable.exe",
-            "Green-Escape-Teacher-Demo-137.0.1-x64.exe"
-          )
-          foreach ($asset in $release.assets) {
-            if ($largeNames -contains $asset.name) {
-              Invoke-WebRequest -Method Delete -Headers $headers -Uri $asset.url | Out-Null
-              Write-Host "Removed old oversized asset: $($asset.name)"
-            }
-          }
