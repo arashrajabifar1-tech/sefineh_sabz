@@ -1,0 +1,12 @@
+{
+  "name": "green-escape-teacher-demo-tauri",
+  "private": true,
+  "version": "137.0.2",
+  "description": "Lightweight WebView2 desktop wrapper for Green Escape teacher demo",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
