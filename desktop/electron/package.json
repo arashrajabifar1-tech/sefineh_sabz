@@ -2,7 +2,7 @@
   "name": "green-escape-desktop",
   "version": "137.0.1",
   "private": true,
-  "description": "Green Escape (Sefineh Sabz) offline Windows desktop game",
+  "description": "Green Escape teacher demo beta for Windows",
   "main": "main.cjs",
   "scripts": {
     "prepare-game": "node -e \"require('node:fs').mkdirSync('game',{recursive:true}); require('node:fs').copyFileSync('../../index.html','game/index.html');\"",
@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "studio.tizandish.greescape",
-    "productName": "Green Escape",
+    "productName": "Green Escape Teacher Demo",
     "directories": { "output": "release" },
     "files": ["main.cjs", "package.json", "game/index.html"],
     "win": {
@@ -32,7 +32,7 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     },
-    "portable": { "artifactName": "Green-Escape-137.0.1-Portable.exe" },
-    "artifactName": "Green-Escape-137.0.1-${productName}-${arch}.${ext}"
+    "portable": { "artifactName": "Green-Escape-Teacher-Demo-137.0.1-Portable.exe" },
+    "artifactName": "Green-Escape-Teacher-Demo-137.0.1-${arch}.${ext}"
   }
 }
