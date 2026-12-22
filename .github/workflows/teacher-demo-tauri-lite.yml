@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - beta/teacher-demo-tauri-lite
-      - fix/tauri-desktop-canvas-qa-v137.0.3
+      - fix/tauri-desktop-canvas-qa-v137.0.4
     paths:
       - 'index.html'
       - 'qa/**'
@@ -84,10 +84,10 @@ jobs:
             $app = Get-ChildItem $release -Filter "*.exe" -File | Where-Object { $_.FullName -notmatch "\\bundle\\" } | Select-Object -First 1
           }
           if (-not $app) { throw "Tauri application executable not found" }
-          Copy-Item $app.FullName "artifacts/Green-Escape-Teacher-Demo-137.0.3-Portable-WebView2.exe"
+          Copy-Item $app.FullName "artifacts/Green-Escape-Teacher-Demo-137.0.4-Portable-WebView2.exe"
           $installer = Get-ChildItem "$release/bundle/nsis" -Filter "*.exe" -File | Select-Object -First 1
           if (-not $installer) { throw "NSIS installer not found" }
-          Copy-Item $installer.FullName "artifacts/Green-Escape-Teacher-Demo-137.0.3-Setup-WebView2.exe"
+          Copy-Item $installer.FullName "artifacts/Green-Escape-Teacher-Demo-137.0.4-Setup-WebView2.exe"
           Get-ChildItem artifacts -File | ForEach-Object {
             [PSCustomObject]@{ Name=$_.Name; SizeMB=[math]::Round($_.Length / 1MB, 2) }
           } | Format-Table -AutoSize
@@ -108,7 +108,7 @@ jobs:
       - name: Test the actual Windows EXE in WebView2 at medium integrity
         shell: pwsh
         env:
-          GREEN_ESCAPE_EXE: artifacts/Green-Escape-Teacher-Demo-137.0.3-Portable-WebView2.exe
+          GREEN_ESCAPE_EXE: artifacts/Green-Escape-Teacher-Demo-137.0.4-Portable-WebView2.exe
         run: |
           winget install --id gerardog.gsudo --accept-source-agreements --accept-package-agreements --silent
           icacls "$env:GITHUB_WORKSPACE" /grant "Everyone:(OI)(CI)F" /T | Out-Null
@@ -147,9 +147,9 @@ jobs:
       - name: Publish separate lightweight beta
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: teacher-demo-beta-v137.0.3
+          tag_name: teacher-demo-beta-v137.0.4
           target_commitish: beta/teacher-demo-tauri-lite
-          name: Green Escape — Teacher Demo Beta 137.0.3 (WebView2 verified)
+          name: Green Escape — Teacher Demo Beta 137.0.4 (WebView2 verified)
           body: |
             Lightweight Windows desktop wrapper built with Tauri and the Windows WebView2 runtime.
 
