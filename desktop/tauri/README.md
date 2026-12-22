@@ -1,19 +1,21 @@
 # Lightweight Windows Teacher Demo (Tauri + WebView2)
 
-This is a separate lightweight desktop wrapper for the teacher demo. It does not replace the existing Electron build or the stable game.
+This is a separate aircraft-only desktop package. It does not replace the full mobile/web game.
 
-## Why it is smaller
+## Desktop contents
 
-Electron bundles Chromium and Node.js. This Tauri build uses the Windows WebView2 runtime already installed on many Windows 10/11 computers. The installer uses the WebView2 bootstrapper mode, so it can download the runtime if it is missing rather than bundling the full runtime in the game installer.
+- Main aircraft mode with all 15 aircraft stages, including the Halloween Stage 15 and Pumpkin King.
+- The Breaker mode, Breaker launch button, overlay and module are stripped from the Windows payload only. The original source game remains unchanged.
+- The plane and standard enemy sprites scale with the desktop viewport, up to 1.5× the 390 CSS-pixel phone baseline.
 
 ## Requirements
 
 - Windows 10/11 x64.
-- WebView2 Runtime. If absent, the NSIS installer can download the Microsoft bootstrapper; internet is required for that installation.
-- The portable executable does not install WebView2. It requires the runtime to be present already.
+- WebView2 Runtime.
+- The portable executable does not install WebView2. Use the Setup executable on a computer that may not have WebView2; its bootstrapper can download the runtime, so internet is needed when the runtime is missing.
 
-## Build
+## Build and verification
 
-The workflow copies the teacher-demo index.html into dist, builds the Tauri app and NSIS installer, then also publishes the raw application executable as a portable option. The portable EXE is expected to be much smaller than the Electron package, but its final size is measured by CI rather than assumed.
+The build pipeline first transforms the single-file game into an aircraft-only payload, then checks the result in Microsoft Edge at 1180×820. It verifies all 15 stage buttons, launches Stage 15, checks the Halloween theme, character and Pumpkin King sizes, and confirms the 15 audio profiles before compiling the Tauri app and NSIS installer.
 
-This wrapper is a beta. Browser-based gameplay/audio regression tests run before the Windows build. Actual speaker output still needs a physical-device check.
+The Edge smoke test is a desktop-browser regression check, not a physical speaker test or a full interaction test on every Windows computer. WebView2 and real-device startup should still be verified on the destination PC.
