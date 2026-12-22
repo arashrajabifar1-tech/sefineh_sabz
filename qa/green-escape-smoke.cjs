@@ -310,6 +310,18 @@ async function setAndInspectGuideTheme(page, theme, screenshotName) {
     await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
     await page.locator('#startBtn').waitFor({ state: 'visible' });
 
+    // TEACHER DEMO: commercial store and guide entry points must not be visible.
+    const demoMenuVisibility = await page.evaluate(() => ({
+      guide: getComputedStyle(document.getElementById('guideBtn')).display,
+      store: getComputedStyle(document.getElementById('storeBtn')).display
+    }));
+    if (demoMenuVisibility.guide !== 'none' || demoMenuVisibility.store !== 'none') {
+      throw new Error('Teacher demo must hide Guide and Store buttons: ' + JSON.stringify(demoMenuVisibility));
+    }
+    report.checks.teacherDemoMenu = demoMenuVisibility;
+    // Temporarily reveal the retained guide overlay only for its existing theme regression tests.
+    await page.evaluate(() => document.documentElement.classList.remove('teacher-demo-beta'));
+
     // GUIDE THEME: verify both palette variants on the actual mobile-sized guide modal.
     const lightGuide = await setAndInspectGuideTheme(page, 'day', 'guide-light-theme.png');
     const darkGuide = await setAndInspectGuideTheme(page, 'night', 'guide-dark-theme.png');
