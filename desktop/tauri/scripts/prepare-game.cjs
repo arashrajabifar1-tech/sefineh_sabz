@@ -80,7 +80,7 @@ function buildAircraftOnlyHtml(original) {
   html = replaceExactlyOnce(html, /let u=a\?60\+Math\.random\(\)\*20:C==="animal_farm"\?34\+Math\.random\(\)\*12:24\+Math\.random\(\)\*14,o,c,f,d=Ea\(pe,u\)/,
     'let u=(a?60+Math.random()*20:C==="animal_farm"?34+Math.random()*12:24+Math.random()*14)*Math.max(1,Math.min(1.5,(P||390)/390)),o,c,f,d=Ea(pe,u)', 'Enemy size scale');
   html = replaceExactlyOnce(html, /snapshot:\(\)=>\(\{selectedTheme:Z,renderTheme:C,mode:E,ambientStage:Audio\.getAmbientStage\(\),enemyCount:z\.length,lives:it\}\)/,
-    'snapshot:()=>({selectedTheme:Z,renderTheme:C,mode:E,ambientStage:Audio.getAmbientStage(),enemyCount:z.length,lives:it,playerSize:m&&Number.isFinite(m.size)?m.size:0,viewportWidth:P,viewportHeight:w})', 'Desktop QA snapshot');
+    'snapshot:()=>({selectedTheme:Z,renderTheme:C,mode:E,ambientStage:Audio.getAmbientStage(),enemyCount:z.length,lives:it,playerSize:m&&Number.isFinite(m.size)?m.size:0,playerX:m&&Number.isFinite(m.x)?m.x:null,playerY:m&&Number.isFinite(m.y)?m.y:null,running:v,paused:I,documentHidden:document.hidden,canvasWidth:G&&G.width||0,canvasHeight:G&&G.height||0,viewportWidth:P,viewportHeight:w})', 'Desktop QA snapshot');
 
   for (const id of ['breakerQuestBtn','breakerQuestOverlay','breakerQuestModule','gmBreakerSlot']) {
     if (new RegExp('id=["\\x27]'+id+'["\\x27]','i').test(html)) throw new Error('Removed Breaker element remains: '+id);
