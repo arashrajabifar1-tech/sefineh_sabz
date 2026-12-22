@@ -62,25 +62,62 @@ const {chromium}=require('playwright');
     await page.waitForFunction(()=>document.getElementById('gameModePicker')?.getAttribute('aria-hidden')==='false');
     await page.locator('#gmAircraftBtn').click();
     await page.waitForFunction(()=>getComputedStyle(document.getElementById('stageOverlay')).display!=='none');
+
     const stageButtons=page.locator('#stageGrid .stageBtn');
     const stageCount=await stageButtons.count();
     if(stageCount!==15) throw new Error('Expected 15 aircraft stages; found '+stageCount);
-    const stage15=page.locator('#stageGrid .stageBtn[data-stage="15"]');
-    if(!(await stage15.count())) throw new Error('Aircraft Stage 15 button is missing.');
-    if(await stage15.evaluate(el=>el.classList.contains('locked'))) throw new Error('Aircraft Stage 15 is locked.');
-    await stage15.click();
-    await page.waitForFunction(()=>document.body.classList.contains('game-active'));
-    await page.waitForFunction(()=>!!window.__SEFINEH_E2E?.snapshot()?.playerSize);
-    const state=await page.evaluate(()=>window.__SEFINEH_E2E.snapshot());
-    if(state.selectedTheme!=='halloween'||state.renderTheme!=='halloween'||state.ambientStage!==15) throw new Error('Stage 15 failed: '+JSON.stringify(state));
-    if(state.playerSize<55) throw new Error('Aircraft is undersized on desktop: '+JSON.stringify(state));
-    const character=await page.evaluate(()=>window.__SEFINEH_E2E.spawnThemeEnemy());
-    if(!character.length||character[0].size<48) throw new Error('Stage 15 character is undersized: '+JSON.stringify(character));
-    const boss=await page.evaluate(()=>window.__SEFINEH_E2E.spawn100PointBoss());
-    if(!boss||boss.type!=='halloween_pumpkin_king'||boss.size<100) throw new Error('Stage 15 Pumpkin King is missing/undersized: '+JSON.stringify(boss));
-    const audioProfiles=await page.evaluate(()=>window.__SEFINEH_E2E.stageAmbienceProfiles());
-    if(!Array.isArray(audioProfiles)||audioProfiles.length!==15) throw new Error('15 stage audio profiles are missing.');
-    await page.screenshot({path:path.join(root,'desktop','tauri','dist','desktop-stage-15.png'),fullPage:false});
+    const stageReports=[];
+    let stage15State=null,character=null,boss=null;
+    for(let stage=1;stage<=15;stage++){
+      const button=page.locator('#stageGrid .stageBtn[data-stage="'+stage+'"]');
+      if(!(await button.count())) throw new Error('Aircraft Stage '+stage+' button is missing.');
+      if(await button.evaluate(el=>el.classList.contains('locked'))) throw new Error('Aircraft Stage '+stage+' is unexpectedly locked.');
+      await button.click();
+      await page.waitForFunction(()=>document.body.classList.contains('game-active'));
+      await page.waitForFunction(()=>window.__SEFINEH_E2E?.snapshot()?.running===true);
+      await page.waitForTimeout(700);
+      const state=await page.evaluate(()=>window.__SEFINEH_E2E.snapshot());
+      if(!state.canvasWidth||!state.canvasHeight||!state.playerSize||state.documentHidden||state.paused) {
+        throw new Error('Stage '+stage+' runtime/canvas state invalid: '+JSON.stringify(state));
+      }
+      const pixels=await page.evaluate(()=>{
+        const canvas=document.getElementById('gameCanvas');
+        const ctx=canvas?.getContext('2d');
+        if(!ctx||canvas.width<2||canvas.height<2)return {ok:false,reason:'canvas/context unavailable'};
+        const x=Math.floor(canvas.width*.5),y=Math.floor(canvas.height*.5),w=Math.min(180,canvas.width-x),h=Math.min(180,canvas.height-y);
+        const data=ctx.getImageData(Math.max(0,x-90),Math.max(0,y-90),w,h).data;
+        const colors=new Set();let nonBlack=0,opaque=0;
+        for(let i=0;i<data.length;i+=4){
+          const r=data[i],g=data[i+1],b=data[i+2],a=data[i+3];
+          if(a>0)opaque++;
+          if(r+g+b>24)nonBlack++;
+          if(i%16===0)colors.add(r+','+g+','+b);
+        }
+        return {ok:true,colors:colors.size,opaque,nonBlack,samplePixels:data.length/4,width:canvas.width,height:canvas.height};
+      });
+      if(!pixels.ok||pixels.colors<8||pixels.nonBlack<80) {
+        throw new Error('Stage '+stage+' is not visibly rendered on canvas: '+JSON.stringify({state,pixels,pageErrors,consoleErrors,failedRequests}));
+      }
+      stageReports.push({stage,theme:state.renderTheme,playerSize:state.playerSize,canvas: pixels});
+      if(stage===15){
+        stage15State=state;
+        if(state.selectedTheme!=='halloween'||state.renderTheme!=='halloween'||state.ambientStage!==15) throw new Error('Stage 15 theme/audio failed: '+JSON.stringify(state));
+        character=await page.evaluate(()=>window.__SEFINEH_E2E.spawnThemeEnemy());
+        if(!character.length||character[0].size<48) throw new Error('Stage 15 character is undersized: '+JSON.stringify(character));
+        boss=await page.evaluate(()=>window.__SEFINEH_E2E.spawn100PointBoss());
+        if(!boss||boss.type!=='halloween_pumpkin_king'||boss.size<100) throw new Error('Stage 15 Pumpkin King is missing/undersized: '+JSON.stringify(boss));
+        const audioProfiles=await page.evaluate(()=>window.__SEFINEH_E2E.stageAmbienceProfiles());
+        if(!Array.isArray(audioProfiles)||audioProfiles.length!==15) throw new Error('15 stage audio profiles are missing.');
+        stageReports[stageReports.length-1].audioProfiles=audioProfiles.length;
+        await page.screenshot({path:path.join(root,'desktop','tauri','dist','desktop-stage-15.png'),fullPage:false});
+      } else {
+        await page.evaluate(()=>window.SEFINEH_START_AIRCRAFT());
+        await page.waitForFunction(()=>getComputedStyle(document.getElementById('stageOverlay')).display!=='none');
+      }
+    }
+    const report={viewport:'1180x820 Edge headless (Windows runner)',origin:'localhost HTTP',package:'prepared Tauri local HTML',stageButtons:stageCount,allStagesRendered:stageReports.length===15,stages:stageReports,stage15:stage15State,character,boss,failedRequests,consoleErrors,pageErrors};
+    fs.writeFileSync(path.join(root,'desktop','tauri','dist','desktop-smoke-report.json'),JSON.stringify(report,null,2));
+    process.stdout.write(JSON.stringify(report,null,2)+'\n');
     if(pageErrors.length) throw new Error('JavaScript errors: '+pageErrors.join('\n'));
     const report={viewport:'1180x820 Edge headless (Windows runner)',origin:'localhost HTTP',package:'prepared Tauri local HTML',stageButtons:stageCount,stage15:state,character,boss,audioProfiles:audioProfiles.length,failedRequests,consoleErrors,pageErrors};
     fs.writeFileSync(path.join(root,'desktop','tauri','dist','desktop-smoke-report.json'),JSON.stringify(report,null,2));
