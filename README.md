@@ -99,3 +99,13 @@ Keep pull requests focused and include the affected stage, game mode, viewport/d
 Patch release: repairs Web Audio cold-start/resume sequencing and adds real signal-level checks for both music and sound-effects buses. است.
 
 برای دریافت آخرین نتیجه ساخت APK و تست مرورگر، صفحه [GitHub Actions](https://github.com/arashrajabifar1-tech/sefineh_sabz/actions) را ببینید. ساخت موفق به‌تنهایی به معنی آزمایش کامل روی گوشی واقعی نیست.
+
+
+## Windows desktop build (v137.0.1)
+
+A separate Electron wrapper is available under `desktop/electron`. It builds a Windows x64 NSIS installer and a portable EXE without changing the web/PWA or Android runtime.
+
+- Build workflow: [Green Escape Windows EXE](.github/workflows/windows-exe.yml)
+- Desktop notes: [desktop/README.md](desktop/README.md)
+- The wrapper loads the packaged local HTML and keeps Chromium's user-gesture audio policy. Start the game before expecting sound if the browser audio context requires a user gesture.
+- CI confirms packaging and browser gameplay/audio lifecycle checks; audible output still needs a short physical-PC speaker test.
