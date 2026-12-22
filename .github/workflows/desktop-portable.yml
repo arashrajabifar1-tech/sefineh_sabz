@@ -1,0 +1,58 @@
+name: Green Escape Desktop Portable
+on:
+  push:
+    branches: [desktop-portable-v137.0.5]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test-and-package:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Run game browser QA
+        run: node qa/green-escape-smoke.cjs
+      - name: Prepare portable folder
+        shell: pwsh
+        run: |
+          $out = "Green-Escape-Desktop-Portable-137.0.5"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item index.html, manifest.json, icon-180.png, icon-192.png, icon-512.png $out
+          @'
+          @echo off
+          setlocal
+          start "" "%~dp0index.html"
+          '@ | Set-Content -Encoding ASCII "$out\Play-Green-Escape.bat"
+          @'
+          GREEN ESCAPE — DESKTOP PORTABLE 137.0.5
+          ---------------------------------------
+          1. Extract this ZIP to a normal folder.
+          2. Double-click Play-Green-Escape.bat, or open index.html in Microsoft Edge / Chrome.
+          3. No installation and no internet connection are required for the game itself.
+          4. Click/tap the game's start control once to enable audio.
+          5. The Air Brick Breaker side mode is hidden in this desktop portable build.
+          The 15-stage aircraft game and its procedural Web Audio soundtracks are included.
+          '@ | Set-Content -Encoding UTF8 "$out\READ-ME.txt"
+          Compress-Archive -Path "$out\*" -DestinationPath "Green-Escape-Desktop-Portable-137.0.5.zip" -Force
+      - name: Upload portable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Green-Escape-Desktop-Portable-137.0.5
+          path: Green-Escape-Desktop-Portable-137.0.5.zip
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-portable-v137.0.5
+          name: Green Escape Desktop Portable 137.0.5
+          prerelease: true
+          files: Green-Escape-Desktop-Portable-137.0.5.zip
