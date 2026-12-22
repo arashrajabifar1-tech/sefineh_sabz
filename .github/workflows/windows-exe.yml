@@ -1,0 +1,45 @@
+name: Green Escape Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - desktop/green-escape-v137-electron
+    paths:
+      - 'index.html'
+      - 'desktop/electron/**'
+      - '.github/workflows/windows-exe.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout verified game source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/electron/package.json
+      - name: Install pinned desktop build tools
+        working-directory: desktop/electron
+        run: npm install --no-audit --no-fund
+      - name: Validate source version and entry point
+        working-directory: desktop/electron
+        run: npm run check
+      - name: Build Windows installer and portable EXE
+        working-directory: desktop/electron
+        run: npm run dist:win
+      - name: Upload Windows EXE files
+        uses: actions/upload-artifact@v4
+        with:
+          name: green-escape-v137-windows-x64
+          path: |
+            desktop/electron/release/*.exe
+          if-no-files-found: error
+          retention-days: 30
