@@ -44,7 +44,7 @@ jobs:
           }
           if (!checked) throw new Error('No inline scripts checked');
           const required = [1,2,3,4,5,10,12,15];
-          const profileStart = html.indexOf('const profiles=');
+          const profileStart = html.indexOf('const STAGE_AMBIENT_PROFILES=');
           if (profileStart < 0) throw new Error('Stage ambience profile map missing');
           const profileSource = html.slice(profileStart, profileStart + 1800);
           for (const n of required) {
