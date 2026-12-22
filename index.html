@@ -865,7 +865,30 @@ body.game-active #languageOverlay[style*="display:flex"]{
 #breakerQuestOverlay button,#breakerQuestOverlay select{min-height:44px;line-height:1.45;white-space:normal}
 @media(max-width:380px){.startCard{padding:16px 12px!important}.startTitle{font-size:23px!important}.startDesc{font-size:12px!important}.menuActionsGrid{grid-template-columns:1fr!important}#breakerQuestOverlay .bq-stats{gap:5px}#breakerQuestOverlay .bq-stat{padding:6px 4px}}
 @media(max-height:650px){.startCard{max-height:88dvh}.stageGrid{max-height:48dvh}#breakerQuestOverlay .bq-shell{max-height:88dvh}}
-</style></head><body>
+</style>
+<!-- Green Escape Desktop Portable: local-browser presentation -->
+<style id="desktop-portable-mode">
+  body.desktop-portable #breakerQuestBtn,
+  body.desktop-portable #breakerQuestOverlay { display:none !important; }
+  body.desktop-portable .game-shell,
+  body.desktop-portable #gameRoot,
+  body.desktop-portable main { max-width: min(1180px, 96vw); }
+  @media (min-width: 900px) {
+    body.desktop-portable canvas { max-width: 100%; }
+  }
+</style>
+<script>
+  (function () {
+    if (location.protocol === 'file:' || new URLSearchParams(location.search).has('desktop')) {
+      document.documentElement.classList.add('desktop-portable');
+      document.addEventListener('DOMContentLoaded', function () {
+        document.body.classList.add('desktop-portable');
+      }, { once: true });
+    }
+  })();
+</script>
+
+</head><body>
 <div class="night" id="startOverlay"><div class="startCard"><p class="startEyebrow">بازی فرار</p><div class="currencyRow"><div class="coinBadge"><span class="coinIcon">🪙</span><span id="coinCount">0</span> سکه</div><div class="diamondBadge"><span class="diamondIcon">💎</span><span id="diamondCount">0</span> الماس</div></div><h1 class="startTitle">سفینه سبز</h1><p class="startDesc">هواپیما را با کشیدن انگشت یا ماوس حرکت بده، شلیک کن و از دشمن‌ها و غول‌ها جان سالم به در ببر!</p><button class="menuBtn primaryGameBtn" id="startBtn">شروع بازی</button><div class="menuActionsGrid">
    <button class="menuBtn" id="breakerQuestBtn" type="button" style="background:linear-gradient(135deg,#176b49,#279b6b);border:1px solid rgba(137,255,196,.25);box-shadow:0 6px 18px rgba(18,139,89,.22);">🧱 مأموریت آجرشکن</button><button class="menuBtn secondary" id="guideBtn" style="background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.15);box-shadow:none;">راهنمای بازی</button><button class="menuBtn orange" id="storeBtn">💎 فروشگاه</button><button aria-label="نصب بازی" class="gearBtn" id="installBtn" style="display:none;">📲 <span>نصب بازی</span></button><button aria-label="تنظیمات" class="gearBtn" id="settingsBtn" title="تنظیمات">⚙️ <span>تنظیمات</span></button><button aria-label="خروج از بازی" class="menuBtn exit" id="mainExitBtn">🚪 <span>خروج از بازی</span></button></div></div></div><div class="night" id="stageOverlay">
 <div class="startCard stageCard">
